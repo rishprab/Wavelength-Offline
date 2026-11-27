@@ -2,307 +2,319 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wavelength — Pass &amp; Play</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wavelength</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Righteous&family=Courier+Prime:wght@400;700&family=Bungee&family=Bungee+Shade&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
 <style>
-  :root {
-    --bg: #14161a;
-    --panel: #1e2127;
-    --panel2: #23262c;
-    --line: #2c3037;
-    --text: #e9e7e2;
-    --muted: #8b8f98;
-    --accent: #c9a24b;
-    --green: #4f9b6e;
-    --red: #b5504f;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 16px 16px 60px;
-  }
-  h1 { font-size: 1.4rem; color: var(--accent); margin: 0 0 4px 0; }
-  h2 { font-size: 1.05rem; color: var(--accent); margin: 16px 0 8px 0; }
-  p.sub { color: var(--muted); font-size: 0.85rem; margin: 10px 0 16px 0; max-width: 80%; }
-  .screen { display: none; }
-  .screen.active { display: block; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  input[type=text], input[type=number] {
-    width: 100%;
-    background: var(--panel2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 11px;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    margin-bottom: 8px;
-  }
-  .add-row { display: flex; gap: 8px; }
-  .add-row input { margin-bottom: 0; }
-  .add-row button { width: auto; padding: 11px 16px; }
-  button {
-    background: var(--accent);
-    border: none;
-    color: #000;
-    padding: 12px 14px;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    font-weight: 800;
-    cursor: pointer;
-    width: 100%;
-    margin-bottom: 8px;
-  }
-  button.secondary { background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-weight: 600; }
-  button.green { background: var(--green); color: #fff; }
-  button:disabled { opacity: 0.35; }
-  .small { font-size: 0.78rem; color: var(--muted); }
-  .center { text-align: center; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #14161a; }
+  body { font: 15px/1.5 Inter, system-ui, sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+  .app { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+  .app.clone { pointer-events: none; z-index: 50; }
+  .scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: max(16px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(26px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); background: var(--bg); color: var(--ink); font-family: var(--body); -webkit-overflow-scrolling: touch; }
+  .wrap { position: relative; max-width: 480px; margin: 0 auto; }
+  .help { top: 0; right: 0; text-decoration: none; }
+  .sbtn:disabled, .ctl button:disabled { opacity: .45; cursor: default; }
+  .err { color: #ff8a80; text-align: center; font: 700 14px Inter, sans-serif; margin: 0 0 10px; }
+  .t-radio .err { color: #ffb3a1; } .t-show .err { color: #ff9ad0; }
+  .quitb.arm { width: auto; padding: 0 12px; border-radius: 99px; font: 700 13px Inter, sans-serif; background: #b5504f; color: #fff; border-color: transparent; }
+  .chips .chip { white-space: nowrap; }
+  .dial.drag { touch-action: none; cursor: grab; }
+  .dial.drag:active { cursor: grabbing; }
+  /* hand-the-phone-over screen */
+  .turn { text-align: center; padding: 26px 8px 10px; }
+  .turn small { display: block; font: 700 12px Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .turn .who { font: var(--capFont); font-size: 40px; line-height: 1.05; color: var(--acc); margin: 10px 0 6px; overflow-wrap: anywhere; }
+  .turn .who::after { content: ""; display: block; width: 60px; height: 5px; border-radius: 3px; background: var(--pc); margin: 12px auto 0; }
+  .turn p { color: var(--mute); margin: 0 0 18px; }
+  .handoff { width: 150px; margin: 0 auto 22px; color: var(--acc); opacity: .85; }
+  .handoff svg { width: 100%; display: block; }
+  .t-show .turn .who { color: #ffe14d; text-shadow: 0 0 14px rgba(255,225,77,.6); }
+  .t-mystic .turn .who { text-shadow: 0 0 16px rgba(243,207,107,.5); font-size: 34px; }
+  /* end screen */
+  .ended { text-align: center; padding: 26px 0 16px; }
+  .ended .trophy { width: 84px; height: 84px; margin: 0 auto 8px; }
+  .ended .trophy svg { width: 100%; height: 100%; }
+  .ended small { display: block; font: 700 12px Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .ended .who { font: var(--capFont); font-size: 38px; line-height: 1.1; color: var(--acc); margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .ended p { margin: 0; color: var(--ink); }
+  .prow .rank { width: 22px; font: 800 14px Inter; color: var(--mute); }
+  .prow .fs { font: var(--capFont); font-size: 22px; color: var(--acc); }
+  .t-show .ended .who { color: #ffe14d; text-shadow: 0 0 14px rgba(255,225,77,.6); }
+  /* shared pieces, themed through variables */
+  .brand { text-align: center; padding: 18px 0 10px; position: relative; }
+  .brand .logo { width: 120px; height: 66px; margin: 0 auto 4px; display: block; }
+  .brand h1 { margin: 0; font: var(--titleFont); color: var(--acc); letter-spacing: var(--titleLs, 0); }
+  .brand p { margin: 4px 0 0; color: var(--mute); font-size: 14px; }
+  .card { background: var(--cardBg); border: var(--cardBd); border-radius: var(--r); padding: 12px; margin-bottom: 12px; box-shadow: var(--cardSh, none); }
+  .card h2 { margin: 0 0 10px; font: var(--hFont); color: var(--hCol, var(--ink)); letter-spacing: var(--hLs, 0); text-transform: var(--hTt, none); }
+  .themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tb { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 4px 6px; height: 100px; border-radius: calc(var(--r) * .7); border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); cursor: pointer; font: inherit; }
+  .tb.on { box-shadow: 0 0 0 2px var(--acc); }
+  .tb .tick { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font: 800 9px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: var(--acc); color: var(--accInk); padding: 1px 6px; border-radius: 99px; display: none; white-space: nowrap; }
+  .tb.on .tick { display: block; }
+  .tb .nm { font: 700 12px/1.1 Inter, sans-serif; text-align: center; height: 27px; display: flex; align-items: center; }
+  .sw { width: 100%; height: 44px; border-radius: 6px; overflow: hidden; pointer-events: none; display: block; }
+  .mode { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px; margin-bottom: 10px; border-radius: var(--r); border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); cursor: pointer; font: inherit; box-shadow: var(--cardSh, none); }
+  .mode.go { background: var(--acc); color: var(--accInk); border-color: transparent; }
+  .mode .ic { width: 46px; height: 46px; flex: none; }
+  .mode b { display: block; font: var(--btnFont); letter-spacing: var(--hLs, 0); }
+  .mode small { display: block; font-size: 12.5px; opacity: .8; line-height: 1.35; margin-top: 2px; }
+  .help { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--btn2Bg); border: var(--cardBd); color: var(--ink); font: 700 15px Inter; z-index: 3; }
 
-  .player-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 0.9rem;
-  }
-  .player-row:last-child { border-bottom: none; }
-  .player-row .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; flex-shrink: 0; }
-  .player-row .name-block { display: flex; align-items: center; }
-  .psychic-pick { width: auto; padding: 5px 10px; font-size: 0.72rem; margin: 0; }
+  /* reveal screen */
+  .top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .back { width: 36px; height: 36px; border-radius: 50%; border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); cursor: pointer; flex: none; font: 700 18px Inter; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .chip { flex: none; display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; background: var(--cardBg); border: var(--cardBd); font: 600 12px Inter, sans-serif; color: var(--ink); }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; }
+  .chip b { font-weight: 800; }
+  .chip.psy { opacity: .65; font-style: italic; }
+  .caption { text-align: center; min-height: 64px; display: flex; flex-direction: column; justify-content: center; margin: 4px 0 6px; }
+  .caption .big { font: var(--capFont); color: var(--acc); line-height: 1.1; }
+  .caption .sm { font-size: 13px; color: var(--mute); margin-top: 3px; }
+  .dialcard { position: relative; padding: 14px 10px 12px; border-radius: var(--r); background: var(--dialBg); border: var(--dialBd); box-shadow: var(--dialSh, none); overflow: hidden; }
+  .dial { width: 100%; display: block; overflow: visible; }
+  .labels { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font: var(--labFont); color: var(--labCol, var(--ink)); }
+  .labels span:last-child { text-align: right; }
+  .res { margin-top: 12px; }
+  .rrow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 7px; border-radius: calc(var(--r) * .7); background: var(--cardBg); border: var(--cardBd); border-left-width: 4px; }
+  .rrow .n { flex: 1; font-weight: 700; } .rrow .n small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); }
+  .rrow .p { font: var(--capFont); font-size: 22px; color: var(--acc); }
+  .ctl { display: flex; gap: 8px; margin-top: 12px; }
+  .ctl button { flex: 1; min-height: 46px; border-radius: var(--r); font: var(--btnFont); cursor: pointer; border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); }
+  .ctl button.go { background: var(--acc); color: var(--accInk); border-color: transparent; }
+  .burst { position: absolute; pointer-events: none; font: var(--capFont); color: var(--acc); text-shadow: 0 2px 10px rgba(0,0,0,.5); white-space: nowrap; transform: translate(-50%, -50%); z-index: 5; }
+  .tag { font: 700 10px Inter, sans-serif; }
 
-  .scoreboard {
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    padding: 8px 0 10px 0;
-    z-index: 5;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-  }
-  .score-chip {
-    flex-shrink: 0;
-    background: var(--panel);
-    border: 2px solid var(--line);
-    border-radius: 20px;
-    padding: 6px 12px;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-  .score-chip .dot { width: 9px; height: 9px; border-radius: 50%; }
-  .score-chip .val { font-weight: 800; }
-  .score-chip.psychic { opacity: 0.7; font-style: italic; }
+  /* =============== CLASSIC: your current look, tidied =============== */
+  .t-classic { --bg: #14161a; --ink: #e9e7e2; --mute: #8b8f98; --acc: #c9a24b; --accInk: #14161a; --cardBg: #1e2127; --cardBd: 1px solid #2c3037; --btn2Bg: #23262c; --r: 12px;
+    --body: Inter, system-ui, sans-serif; --titleFont: 800 32px/1 Inter, sans-serif; --hFont: 700 12px Inter; --hCol: #8b8f98; --hLs: .1em; --hTt: uppercase; --btnFont: 800 16px Inter;
+    --capFont: 800 26px Inter, sans-serif; --labFont: 700 14px Inter; --dialBg: #1e2127; --dialBd: 1px solid #2c3037; }
 
-  .phase-banner {
-    text-align: center;
-    padding: 8px;
-    border-radius: 8px;
-    background: var(--panel2);
-    color: var(--accent);
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-  }
+  /* =============== RETRO RADIO: walnut cabinet, glowing tuning dial =============== */
+  .t-radio { --bg: #2a1a10; --ink: #f6e7c8; --mute: #c9ab83; --acc: #ffb547; --accInk: #2a1a10; --cardBg: rgba(255,230,190,.07); --cardBd: 1px solid rgba(255,190,110,.25); --btn2Bg: rgba(255,230,190,.08); --r: 14px;
+    --body: "Courier Prime", monospace; --titleFont: 400 40px/1 Righteous, sans-serif; --titleLs: .04em; --hFont: 400 17px Righteous; --hCol: #ffb547; --btnFont: 400 18px Righteous;
+    --capFont: 400 28px Righteous, sans-serif; --labFont: 700 14px "Courier Prime"; --labCol: #3b2412;
+    --dialBg: linear-gradient(180deg, #f6e5bf, #e9cf98); --dialBd: 8px solid #5a3519; --dialSh: inset 0 0 30px rgba(255,170,60,.6), 0 6px 0 #3b2412, 0 10px 24px rgba(0,0,0,.5); }
+  .t-radio .scr { background: repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, transparent 3px 11px), repeating-linear-gradient(88deg, rgba(255,255,255,.03) 0 2px, transparent 2px 17px), linear-gradient(#3d2414, #2a1a10); }
+  .t-radio .brand h1 { text-shadow: 0 0 18px rgba(255,170,60,.6); }
+  .t-radio .card { background: rgba(0,0,0,.25); }
+  .t-radio .mode.go { box-shadow: 0 4px 0 #8a5a17, 0 0 20px rgba(255,170,60,.35); }
+  .t-radio .grille { height: 34px; border-radius: 10px; margin: 0 0 12px; background: repeating-linear-gradient(90deg, #1b0f07 0 3px, #6a4423 3px 6px); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+  .t-radio .dialcard.static { animation: hum .09s steps(2) infinite; }
+  .t-radio .dialcard::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: repeating-linear-gradient(0deg, rgba(60,30,10,.25) 0 1px, transparent 1px 3px); }
+  .t-radio .dialcard.static::after { opacity: 1; animation: scan .2s linear infinite; }
+  @keyframes hum { 0% { transform: translate(0, 0); } 100% { transform: translate(.6px, -.4px); } }
+  @keyframes scan { from { background-position: 0 0; } to { background-position: 0 6px; } }
 
-  .dial-wrap {
-    margin: 0 auto 14px;
-    max-width: 360px;
-    touch-action: none;
-  }
-  .spectrum-labels-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 8px;
-  }
-  .spectrum-label {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text);
-    max-width: 48%;
-  }
-  .spectrum-label.left { text-align: left; }
-  .spectrum-label.right { text-align: right; }
-  svg#dialSvg { width: 100%; height: auto; display: block; cursor: grab; }
-  svg#dialSvg:active { cursor: grabbing; }
+  /* =============== GAME SHOW: neon, marquee bulbs, curtain =============== */
+  .t-show { --bg: #12082b; --ink: #fff; --mute: #b9a8e8; --acc: #ffe14d; --accInk: #2a0a4a; --cardBg: rgba(255,255,255,.06); --cardBd: 2px solid #ff4fa3; --btn2Bg: #24104f; --r: 16px;
+    --body: Inter, sans-serif; --titleFont: 400 34px/1 "Bungee Shade", cursive; --hFont: 400 15px Bungee; --hCol: #5ff2ff; --btnFont: 400 16px Bungee;
+    --capFont: 400 26px Bungee, cursive; --labFont: 400 13px Bungee; --labCol: #5ff2ff;
+    --dialBg: radial-gradient(ellipse at 50% 100%, #3b1680, #160a35 70%); --dialBd: 3px solid #ffe14d; --dialSh: 0 0 0 4px #12082b, 0 0 0 6px #ff4fa3, 0 0 24px rgba(255,79,163,.6); }
+  .t-show .scr { background: radial-gradient(circle at 50% -20%, rgba(255,79,163,.45), transparent 50%), repeating-conic-gradient(from 0deg at 50% -10%, rgba(255,255,255,.04) 0 6deg, transparent 6deg 12deg), #12082b; }
+  .t-show .brand h1 { color: #ffe14d; text-shadow: 0 0 14px rgba(255,225,77,.7); }
+  .t-show .card { box-shadow: 0 0 16px rgba(255,79,163,.35); }
+  .t-show .mode.go { box-shadow: 0 5px 0 #b8941a, 0 0 18px rgba(255,225,77,.5); }
+  .t-show .mode { border-color: #5ff2ff; }
+  .t-show .bulb { fill: #ffe9a0; animation: chase 1.2s linear infinite; }
+  .t-show .fast .bulb { animation-duration: .3s; }
+  @keyframes chase { 0%, 60% { fill: #6b5a2a; } 70%, 100% { fill: #fff5c2; } }
+  .t-show .lights { position: absolute; left: 10px; right: 10px; top: 4px; height: 10px; display: flex; justify-content: space-between; }
+  .t-show .lights i { width: 8px; height: 8px; border-radius: 50%; background: #fff5c2; box-shadow: 0 0 6px #ffe14d; animation: twinkle 1s infinite alternate; }
+  .t-show .lights i:nth-child(2n) { animation-delay: .5s; }
+  @keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
 
-  .spectrum-setup { text-align: center; }
-  .spectrum-setup .vs { font-size: 1.3rem; color: var(--accent); margin: 8px 0; font-weight: 700; }
+  /* =============== FORTUNE TELLER: crystal glow, stars and gold =============== */
+  .t-mystic { --bg: #0f0b24; --ink: #efe6ff; --mute: #a99bd1; --acc: #f3cf6b; --accInk: #1b1238; --cardBg: rgba(170,140,255,.07); --cardBd: 1px solid rgba(243,207,107,.35); --btn2Bg: rgba(170,140,255,.09); --r: 18px;
+    --body: "Cormorant Garamond", Georgia, serif; --titleFont: 700 30px/1.05 "Cinzel Decorative", serif; --hFont: 700 14px "Cinzel Decorative"; --hCol: #f3cf6b; --hLs: .06em; --btnFont: 700 16px "Cinzel Decorative";
+    --capFont: 700 22px "Cinzel Decorative", serif; --labFont: italic 500 18px "Cormorant Garamond"; --labCol: #efe6ff;
+    --dialBg: radial-gradient(ellipse at 50% 100%, rgba(168,85,247,.3), rgba(15,11,36,0) 65%), rgba(20,15,48,.45); --dialBd: 1px solid rgba(243,207,107,.4); --dialSh: 0 0 30px rgba(168,85,247,.25); }
+  .t-mystic { background: radial-gradient(ellipse at 50% 0%, #2a1b5c, #0f0b24 65%); }
+  .t-mystic .scr { background: transparent; }
+  .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .t-mystic .sky .tw { animation: tw var(--d, 2.4s) ease-in-out infinite; }
+  .t-mystic .sky .spark { transform-box: fill-box; transform-origin: center; animation: spark var(--d, 3s) ease-in-out infinite; }
+  @keyframes spark { 0%, 100% { opacity: .3; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+  .t-mystic .sky .moon { animation: bob 7s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .t-mystic .sky .shoot { opacity: 0; animation: shoot var(--d, 9s) linear infinite; animation-delay: var(--dl, 0s); }
+  @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 2% { opacity: 1; } 9% { opacity: 0; transform: translate(-260px, 150px); } 100% { opacity: 0; transform: translate(-260px, 150px); } }
+  .t-mystic .brand h1 { text-shadow: 0 0 16px rgba(243,207,107,.5); }
+  .t-mystic .scr p, .t-mystic .mode small { font-size: 15px; }
+  .t-mystic .mode.go { box-shadow: 0 0 22px rgba(243,207,107,.4); }
+  .t-mystic .star { animation: tw 2.4s ease-in-out infinite; }
+  @keyframes tw { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
 
-  .result-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--panel2);
-    border-left: 4px solid var(--line);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
-  .result-card .rname { font-weight: 700; font-size: 0.9rem; }
-  .result-card .rband { font-size: 0.72rem; color: var(--muted); }
-  .result-card .rpts { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+  /* ---------- setup + spectrum screens ---------- */
+  .t-classic { --inBg: #14161a; --inBd: 1px solid #2c3037; --inInk: #e9e7e2; }
+  .t-radio { --inBg: rgba(0,0,0,.3); --inBd: 1px solid rgba(255,190,110,.35); --inInk: #f6e7c8; }
+  .t-show { --inBg: #1b0b40; --inBd: 2px solid #5ff2ff; --inInk: #fff; }
+  .t-mystic { --inBg: rgba(10,6,30,.55); --inBd: 1px solid rgba(243,207,107,.4); --inInk: #efe6ff; }
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; }
+  .hdr h2 { margin: 0; flex: 1; font: var(--titleFont); font-size: 24px; color: var(--acc); line-height: 1.1; }
+  .hdr small { display: block; font-size: 13px; color: var(--mute); font-family: var(--body); margin-top: 3px; letter-spacing: 0; }
+  .t-show .hdr h2 { font: 400 22px/1.1 Bungee; color: #ffe14d; text-shadow: 0 0 10px rgba(255,225,77,.6); }
+  .t-mystic .hdr h2 { font-size: 21px; }
+  .inp { width: 100%; height: 46px; padding: 0 12px; border-radius: calc(var(--r) * .7); border: var(--inBd); background: var(--inBg); color: var(--inInk); font: 16px var(--body); }
+  .inp::placeholder { color: var(--mute); opacity: .8; }
+  .addrow { display: flex; gap: 8px; margin-bottom: 10px; }
+  .sbtn { min-height: 46px; padding: 0 16px; border-radius: calc(var(--r) * .7); border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); font: var(--btnFont); font-size: 15px; cursor: pointer; white-space: nowrap; }
+  .sbtn.go { background: var(--acc); color: var(--accInk); border-color: transparent; }
+  .big { width: 100%; min-height: 52px; margin-top: 4px; }
+  .prow { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid rgba(127,127,127,.18); }
+  .prow:last-child { border-bottom: 0; }
+  .prow .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .prow .nm { flex: 1; font-weight: 700; font-size: 16px; }
+  .psy-btn { min-height: 34px; padding: 0 10px; border-radius: 99px; border: var(--cardBd); background: transparent; color: var(--mute); font: 700 12px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .psy-btn.on { background: var(--acc); color: var(--accInk); border-color: transparent; }
+  .psy-btn svg { width: 14px; height: 14px; }
+  .x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: var(--mute); font-size: 15px; cursor: pointer; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .stepper button { width: 48px; height: 48px; border-radius: 50%; border: var(--cardBd); background: var(--btn2Bg); color: var(--ink); font: 700 22px Inter; cursor: pointer; }
+  .stepper b { font: var(--capFont); font-size: 40px; color: var(--acc); min-width: 70px; text-align: center; }
+  .stepper + p { text-align: center; margin: 6px 0 0; font-size: 13px; color: var(--mute); }
+  .side { position: relative; }
+  .side .lbl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: var(--hFont); color: var(--hCol, var(--ink)); letter-spacing: var(--hLs, 0); text-transform: var(--hTt, none); }
+  .side .lbl i { width: 12px; height: 12px; border-radius: 50%; }
+  .vs { text-align: center; margin: -4px 0 8px; }
+  .vs span { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--acc); color: var(--accInk); font: var(--capFont); font-size: 17px; box-shadow: 0 0 0 4px var(--bg); }
+  .t-mystic .vs span { box-shadow: 0 0 18px rgba(243,207,107,.5); }
+  .note2 { font-size: 13px; color: var(--mute); text-align: center; margin: 0 0 12px; }
+  .banner { text-align: center; margin: 2px 0 12px; }
+  .banner small { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); font-family: Inter, sans-serif; }
+  .banner b { display: block; font: var(--capFont); color: var(--acc); margin-top: 2px; }
+  .or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; font-size: 12px; color: var(--mute); letter-spacing: .1em; text-transform: uppercase; font-family: Inter, sans-serif; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
+  .ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .ends .arr { color: var(--acc); font-weight: 800; }
+  .ends label small { display: block; font: 700 10px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+  .rand { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .rand svg { width: 26px; height: 26px; }
+  /* the spectrum preview, one look per theme */
+  .spec { position: relative; margin: 2px 0 12px; padding: 16px 14px 14px; text-align: center; overflow: hidden; }
+  .spec .row2 { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .spec .end { font-weight: 800; font-size: 17px; line-height: 1.15; max-width: 46%; }
+  .spec .end:last-child { text-align: right; }
+  .spec .bar { height: 10px; border-radius: 99px; margin-top: 10px; }
+  .spec .cap { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; font-family: Inter, sans-serif; }
+  .t-classic .spec { background: #1e2127; border: 1px solid #c9a24b; border-radius: 14px; }
+  .t-classic .spec .bar { background: linear-gradient(90deg, #4f7fb5, #8a5fc9, #f0c14b); }
+  .t-radio .spec { background: linear-gradient(#f6e5bf, #e9cf98); border: 6px solid #5a3519; border-radius: 12px; color: #3b2412; box-shadow: inset 0 0 22px rgba(255,170,60,.55); font-family: "Courier Prime"; }
+  .t-radio .spec .bar { height: 16px; border-radius: 0; background: repeating-linear-gradient(90deg, #3b2412 0 1.5px, transparent 1.5px 9px) bottom / 100% 8px no-repeat, repeating-linear-gradient(90deg, #3b2412 0 2px, transparent 2px 45px) bottom / 100% 16px no-repeat; position: relative; }
+  .t-radio .spec .bar::after { content: ""; position: absolute; left: 50%; top: -14px; bottom: -2px; width: 3px; background: #b8302a; }
+  .t-radio .spec .end { font: 400 19px Righteous; }
+  .t-show .spec { background: #160a35; border: 3px solid #ffe14d; border-radius: 14px; box-shadow: 0 0 0 4px #12082b, 0 0 0 6px #ff4fa3, 0 0 20px rgba(255,79,163,.5); }
+  .t-show .spec .end { font: 400 17px Bungee; color: #5ff2ff; text-shadow: 0 0 8px rgba(95,242,255,.6); }
+  .t-show .spec .end:last-child { color: #ff4fa3; text-shadow: 0 0 8px rgba(255,79,163,.6); }
+  .t-show .spec .bar { background: linear-gradient(90deg, #22d3ee, #f472b6, #fde047); box-shadow: 0 0 10px rgba(244,114,182,.6); }
+  .t-show .spec .bulbs2 { position: absolute; inset: 4px; pointer-events: none; background: radial-gradient(circle, #fff5c2 1.6px, transparent 2.2px) 0 0 / 16px 16px; -webkit-mask: linear-gradient(#000 0 0) top / 100% 6px no-repeat, linear-gradient(#000 0 0) bottom / 100% 6px no-repeat; mask: linear-gradient(#000 0 0) top / 100% 6px no-repeat, linear-gradient(#000 0 0) bottom / 100% 6px no-repeat; animation: twinkle .6s infinite alternate; }
+  .t-mystic .spec { background: linear-gradient(160deg, #2a1760, #160f38); border: 1px solid #f3cf6b; border-radius: 12px; outline: 1px solid rgba(243,207,107,.35); outline-offset: -6px; box-shadow: 0 0 24px rgba(168,85,247,.35); }
+  .t-mystic .spec .end { font: 700 15px "Cinzel Decorative"; color: #f3cf6b; display: flex; flex-direction: column; gap: 4px; }
+  .t-mystic .spec .end svg { width: 26px; height: 26px; }
+  .t-mystic .spec .end:last-child { align-items: flex-end; }
+  .t-mystic .spec .bar { height: 2px; background: linear-gradient(90deg, transparent, #f3cf6b, transparent); }
+  .spec.flip { animation: flipIn .6s ease-out; }
+  @keyframes flipIn { 0% { transform: perspective(600px) rotateY(90deg); } 100% { transform: none; } }
+  .help { top: 0; right: 0; text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; } }
 
-  .turn-banner { text-align: center; padding: 30px 16px; }
-  .turn-banner .who { font-size: 1.4rem; font-weight: 800; color: var(--accent); margin: 10px 0; }
-  .help-fab {
-    position: fixed;
-    top: 14px;
-    right: 14px;
-    z-index: 50;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--panel2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-  }
 </style>
 </head>
 <body>
-
-<a href="wavelength-help.html" target="_blank" rel="noopener" class="help-fab" aria-label="How to play">?</a>
-
-<h1>📡 Wavelength</h1>
-<p class="sub">One device, passed around the group. One clue-giver, everyone else guesses.</p>
-
-<!-- MODE CHOICE -->
-<div id="screen-mode-choice" class="screen active">
-  <div class="card">
-    <button onclick="chooseGroupMode()">Group Mode</button>
-    <p class="small center">One fixed Psychic. Everyone else competes to reach the target score first.</p>
-  </div>
-  <div class="card">
-    <button class="secondary" onclick="chooseH2HMode()">Head to Head</button>
-    <p class="small center">Exactly 2 players or teams. Psychic and Guesser swap every round.</p>
-  </div>
-</div>
-
-<!-- SETUP (Group) -->
-<div id="screen-setup" class="screen">
-  <div class="card">
-    <h2 style="margin-top:0">Players</h2>
-    <div class="add-row">
-      <input type="text" id="nameInput" placeholder="Player name" maxlength="16">
-      <button onclick="addPlayer()">Add</button>
-    </div>
-    <div id="playerList"></div>
-    <p class="small" id="playerCount">0 players added</p>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Target score to win</h2>
-    <input type="number" id="targetScoreInput" min="5" value="20">
-  </div>
-  <button onclick="startGame()">Start Game</button>
-  <p class="small center" id="setupError"></p>
-</div>
-
-<!-- SETUP (Head to Head) -->
-<div id="screen-h2h-setup" class="screen">
-  <div class="card">
-    <h2 style="margin-top:0">Side 1</h2>
-    <input type="text" id="h2hName1Input" placeholder="Name or team name" maxlength="20">
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Side 2</h2>
-    <input type="text" id="h2hName2Input" placeholder="Name or team name" maxlength="20">
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Target score to win</h2>
-    <input type="number" id="h2hTargetScoreInput" min="5" value="20">
-  </div>
-  <p class="small">Side 1 is Psychic for round 1. You'll swap every round after that.</p>
-  <button onclick="startH2HGame()">Start Game</button>
-  <p class="small center" id="h2hSetupError"></p>
-</div>
-
-<!-- GAME -->
-<div id="screen-game" class="screen">
-  <div class="scoreboard" id="scoreboard"></div>
-  <div class="phase-banner" id="phaseBanner"></div>
-
-  <!-- Spectrum selection (Psychic sets this up while holding the phone) -->
-  <div class="card spectrum-setup" id="panel-spectrum-select" style="display:none">
-    <h2 style="margin-top:0">Psychic: choose this round's spectrum</h2>
-    <button onclick="pickRandomSpectrum()">🎲 Random Spectrum</button>
-    <input type="text" id="customLeftInput" placeholder="Left side (e.g. Cold)">
-    <input type="text" id="customRightInput" placeholder="Right side (e.g. Hot)">
-    <button class="secondary" onclick="pickCustomSpectrum()">Use My Own</button>
-    <div id="spectrumPreview" style="display:none; margin-top:10px;">
-      <p class="small">This round:</p>
-      <p style="font-weight:700; color:var(--accent);"><span id="previewLeft"></span> <span class="vs">↔</span> <span id="previewRight"></span></p>
-      <button class="green" onclick="confirmSpectrum()">Confirm &amp; Continue</button>
-    </div>
-  </div>
-
-  <!-- Dial (shared across phases) -->
-  <div class="card" id="panel-dial" style="display:none">
-    <div class="dial-wrap">
-      <svg id="dialSvg" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
-        <path id="baseArc" d="" stroke="#2c3037" stroke-width="16" fill="none" stroke-linecap="round"/>
-        <g id="scoreZones"></g>
-        <g id="guesserDots"></g>
-        <line id="needleLine" x1="150" y1="160" x2="150" y2="40" stroke="#c9a24b" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="150" cy="160" r="10" fill="#e9e7e2"/>
-      </svg>
-      <div class="spectrum-labels-row">
-        <div class="spectrum-label left" id="dialLeftLabel">-</div>
-        <div class="spectrum-label right" id="dialRightLabel">-</div>
-      </div>
-    </div>
-    <div id="dialActionBox"></div>
-  </div>
-
-  <!-- Turn banner: whoever should tap next -->
-  <div class="card turn-banner" id="panel-turn-banner" style="display:none">
-    <p class="small">It's your turn</p>
-    <div class="who" id="turnBannerName">-</div>
-    <button id="turnBannerBtn">Tap When Ready</button>
-  </div>
-
-  <!-- Round result -->
-  <div class="card" id="panel-result" style="display:none">
-    <h2 style="margin-top:0">Round Result</h2>
-    <div id="resultCards"></div>
-    <button onclick="nextRound()">Next Round</button>
-  </div>
-</div>
-
-<!-- ENDED -->
-<div id="screen-ended" class="screen">
-  <div class="card center">
-    <h2 style="margin-top:0">🏆 Game Over</h2>
-    <p class="small" id="endedWinnerText"></p>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Final Scores</h2>
-    <div id="endedScoresList"></div>
-  </div>
-  <button class="secondary" onclick="location.reload()">Back to Start</button>
-</div>
-
+<div class="app t-classic" id="app"></div>
 <script>
-const PLAYER_COLORS = ["#c9a24b", "#6b8fa3", "#b5504f", "#4f9b6e", "#8a5fc9", "#d47a9c", "#4f7fb5", "#c98a4b"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CX = 150, CY = 160, R = 122;
+const pt = (th, r = R) => { const a = (180 - th) * Math.PI / 180; return { x: CX + r * Math.cos(a), y: CY - r * Math.sin(a) }; };
+const arc = (s, e, r = R) => { const p1 = pt(s, r), p2 = pt(e, r); return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`; };
+const score = (t, g) => { const d = Math.abs(t - g); return d <= 3 ? 4 : d <= 12 ? 3 : d <= 25 ? 2 : 1; };
+const band = p => p === 4 ? "Bullseye!" : p === 3 ? "Close" : p === 2 ? "Nearby" : "Far off";
+const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
 
+const THEMES = [["classic", "Classic"], ["radio", "Retro radio"], ["show", "Game show"], ["mystic", "Fortune teller"]];
+const ZONES = { classic: ["#4f7fb5", "#8a5fc9", "#f0c14b"], radio: ["#f0b04a", "#e0702e", "#b8302a"], show: ["#22d3ee", "#f472b6", "#fde047"], mystic: ["#5b8def", "#a855f7", "#fcd34d"] };
+const BASE = { classic: "#2c3037", radio: "#d8bd88", show: "#2a1a5c", mystic: "#2a2150" };
+const NEEDLE = { classic: "#e9e7e2", radio: "#b8302a", show: "#ffffff", mystic: "#f3cf6b" };
+const TITLE = { classic: "Wavelength", radio: "Wavelength", show: "WAVELENGTH", mystic: "Wavelength" };
+const TAG = { classic: "One phone, passed around the group", radio: "Tune in to your friends' minds", show: "Spin it, guess it, win it!", mystic: "Can you read their mind?" };
+const CAP = {
+  classic: { start: "Here come the guesses", drum: "And the target is…", sub: "" },
+  radio: { start: "Tuning in…", drum: "And the signal is…", sub: "Crackle crackle" },
+  show: { start: "Let's see those guesses!", drum: "Drumroll please…", sub: "" },
+  mystic: { start: "The spirits reveal…", drum: "The truth emerges…", sub: "" }
+};
+// small previews on the theme buttons
+const SW = {
+  classic: `<svg class="sw" viewBox="0 0 80 44"><rect width="80" height="44" fill="#14161a"/><path d="${'M 12 38 A 28 28 0 0 1 68 38'}" stroke="#2c3037" stroke-width="7" fill="none"/><path d="M 40 10 A 28 28 0 0 1 58 17" stroke="#f0c14b" stroke-width="7" fill="none"/><line x1="40" y1="38" x2="52" y2="16" stroke="#e9e7e2" stroke-width="2.5"/></svg>`,
+  radio: `<svg class="sw" viewBox="0 0 80 44"><rect width="80" height="44" fill="#5a3519"/><rect x="6" y="6" width="68" height="20" rx="4" fill="#f2dca8"/><g stroke="#3b2412" stroke-width="1">${Array.from({ length: 13 }, (_, i) => `<line x1="${10 + i * 5}" y1="9" x2="${10 + i * 5}" y2="${i % 3 ? 13 : 16}"/>`).join("")}</g><line x1="46" y1="7" x2="46" y2="25" stroke="#b8302a" stroke-width="2"/><rect x="6" y="30" width="68" height="9" rx="3" fill="url(#gr)"/><defs><pattern id="gr" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="4" fill="#2a1a10"/></pattern></defs></svg>`,
+  show: `<svg class="sw" viewBox="0 0 80 44"><rect width="80" height="44" fill="#12082b"/><path d="M 12 40 A 28 28 0 0 1 68 40" stroke="#ff4fa3" stroke-width="3" fill="none"/>${Array.from({ length: 9 }, (_, i) => { const a = Math.PI - i * Math.PI / 8; return `<circle cx="${40 + 33 * Math.cos(a)}" cy="${40 - 33 * Math.sin(a)}" r="2" fill="#ffe14d"/>`; }).join("")}<rect x="22" y="22" width="18" height="18" fill="#c0262d"/><rect x="40" y="22" width="18" height="18" fill="#a01d24"/></svg>`,
+  mystic: `<svg class="sw" viewBox="0 0 80 44"><rect width="80" height="44" fill="#0f0b24"/><circle cx="40" cy="26" r="13" fill="#7c4dd8" opacity=".5"/><circle cx="40" cy="26" r="9" fill="#c9a6ff" opacity=".6"/><circle cx="36" cy="22" r="3" fill="#fff" opacity=".8"/><circle cx="12" cy="9" r="1" fill="#fff"/><circle cx="66" cy="12" r="1.3" fill="#f3cf6b"/><circle cx="70" cy="34" r="1" fill="#fff"/><path d="M 28 40 h 24" stroke="#f3cf6b" stroke-width="2"/></svg>`
+};
+const LOGO = {
+  classic: `<svg class="logo" viewBox="0 0 120 66"><path d="${arcSmall(60, 62, 52)}" stroke="#2c3037" stroke-width="10" fill="none" stroke-linecap="round"/><path d="${arcPart(60, 62, 52, 60, 95)}" stroke="#4f7fb5" stroke-width="10" fill="none"/><path d="${arcPart(60, 62, 52, 70, 85)}" stroke="#8a5fc9" stroke-width="10" fill="none"/><path d="${arcPart(60, 62, 52, 75, 80)}" stroke="#f0c14b" stroke-width="10" fill="none"/><line x1="60" y1="62" x2="${60 + 44 * Math.cos(Math.PI * 102 / 180)}" y2="${62 - 44 * Math.sin(Math.PI * 102 / 180)}" stroke="#c9a24b" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="62" r="5" fill="#e9e7e2"/></svg>`,
+  radio: `<svg class="logo" viewBox="0 0 120 66"><rect x="14" y="8" width="92" height="54" rx="12" fill="#6a4423" stroke="#3b2412" stroke-width="3"/><rect x="22" y="16" width="52" height="22" rx="4" fill="#f2dca8"/><line x1="52" y1="17" x2="52" y2="37" stroke="#b8302a" stroke-width="2"/><circle cx="88" cy="27" r="9" fill="#e9cf98" stroke="#3b2412" stroke-width="2"/><g stroke="#2a1a10" stroke-width="2">${Array.from({ length: 9 }, (_, i) => `<line x1="${24 + i * 9}" y1="44" x2="${24 + i * 9}" y2="56"/>`).join("")}</g></svg>`,
+  show: `<svg class="logo" viewBox="0 0 120 66"><path d="M 14 62 A 46 46 0 0 1 106 62" stroke="#ff4fa3" stroke-width="5" fill="none"/>${Array.from({ length: 13 }, (_, i) => { const a = Math.PI - i * Math.PI / 12; return `<circle cx="${60 + 52 * Math.cos(a)}" cy="${62 - 52 * Math.sin(a)}" r="3" fill="#ffe14d" class="bulb" style="animation-delay:${i * .09}s"/>`; }).join("")}<path d="M 60 62 L 82 30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="62" r="6" fill="#ffe14d"/></svg>`,
+  mystic: `<svg class="logo" viewBox="0 0 120 66"><defs><radialGradient id="orb" cx="40%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#c9a6ff"/><stop offset="1" stop-color="#4b2a99"/></radialGradient></defs><circle cx="60" cy="32" r="24" fill="url(#orb)" opacity=".9"/><circle cx="60" cy="32" r="30" fill="none" stroke="#a855f7" stroke-opacity=".35" stroke-width="6"/><path d="M 40 58 L 80 58 L 74 50 L 46 50 Z" fill="#f3cf6b"/><circle class="star" cx="16" cy="14" r="1.6" fill="#fff"/><circle class="star" cx="104" cy="10" r="1.8" fill="#f3cf6b" style="animation-delay:.8s"/><circle class="star" cx="98" cy="44" r="1.2" fill="#fff" style="animation-delay:1.4s"/></svg>`
+};
+function arcSmall(cx, cy, r) { return `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`; }
+function arcPart(cx, cy, r, s, e) { const p = t => [cx + r * Math.cos(Math.PI - t * Math.PI / 180), cy - r * Math.sin(Math.PI - t * Math.PI / 180)]; const [x1, y1] = p(s), [x2, y2] = p(e); return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`; }
+
+const pickerHTML = th => `<div class="themes">${THEMES.map(([k, n]) => `<button class="tb ${k === th ? "on" : ""}" data-theme="${k}"><span class="tick">Selected</span>${SW[k]}<span class="nm">${n}</span></button>`).join("")}</div>`;
+const ICON_GROUP = `<svg class="ic" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="23" cy="15" r="6"/><circle cx="10" cy="20" r="4.5"/><circle cx="36" cy="20" r="4.5"/><path d="M12 38c0-7 5-11 11-11s11 4 11 11M2 36c0-5 3-8 8-8M44 36c0-5-3-8-8-8"/></svg>`;
+const ICON_H2H = `<svg class="ic" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="16" r="6"/><circle cx="35" cy="16" r="6"/><path d="M2 38c0-6 4-10 9-10s9 4 9 10M26 38c0-6 4-10 9-10s9 4 9 10"/><path d="M20 10 l6 0 M23 7 l0 6" stroke-width="0"/><text x="23" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="Inter">VS</text></svg>`;
+
+const WORDS = {
+  classic: { players: "Players", psub: "Add everyone, then pick the first Psychic", target: "Target score to win", start: "Start game", side: "Side", h2h: "Head to head", hsub: "Two players or two teams", spec: "Pick this round's spectrum", rand: "Random spectrum", own: "Use my own", you: "you're the Psychic", conf: "Confirm & continue" },
+  radio: { players: "Tonight's listeners", psub: "Who's tuning in? Pick who's on the mic first", target: "Play until someone reaches", start: "Go on air", side: "Station", h2h: "Battle of the stations", hsub: "Two players or two teams", spec: "Tune in a spectrum", rand: "Spin the tuning knob", own: "Broadcast my own", you: "you're on the mic", conf: "Lock in the station" },
+  show: { players: "Meet the contestants!", psub: "Who's playing? Pick tonight's Psychic", target: "First to reach", start: "Let's play!", side: "Contestant", h2h: "Head to head", hsub: "Two players or two teams", spec: "Spin for a spectrum!", rand: "Spin it!", own: "Use my own", you: "you're the Psychic!", conf: "Lock it in!" },
+  mystic: { players: "Gather the circle", psub: "Who joins the séance? Choose the first seer", target: "The prophecy is fulfilled at", start: "Begin the reading", side: "Seeker", h2h: "Two seekers", hsub: "Two players or two teams", spec: "Draw this round's spectrum", rand: "Draw a card", own: "Inscribe my own", you: "you are the Seer", conf: "Seal the reading" }
+};
+const PSY_ICON = {
+  classic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  radio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>`,
+  show: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>`,
+  mystic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="7"/><path d="M6 21h12l-2-4H8z"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/></svg>`
+};
+const PSY_WORD = { classic: "Psychic", radio: "On mic", show: "Psychic", mystic: "Seer" };
+const RAND_ICON = {
+  classic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>`,
+  radio: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12 L12 4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`,
+  show: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>`,
+  mystic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2" transform="rotate(8 12 12)"/><path d="M12 8l1.2 2.8 3 .2-2.3 2 .7 3L12 14.5 9.4 16l.7-3-2.3-2 3-.2z" fill="currentColor" stroke="none"/></svg>`
+};
+const MOON = `<svg viewBox="0 0 24 24" fill="#f3cf6b"><path d="M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z"/></svg>`;
+const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="#f3cf6b" stroke-width="2"><circle cx="12" cy="12" r="4.5" fill="#f3cf6b"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>`;
+// The Fortune teller's whole-screen night sky: twinkling stars, sparkles, shooting stars and a crescent moon
+const skyCache = {};
+function skySVG() {
+  const top = screen === "land", key = top ? "top" : "low";
+  if (skyCache[key]) return skyCache[key];
+  const mx = top ? 40 : 316, my = top ? 100 : 690;
+  let seed = 21; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const stars = Array.from({ length: 110 }, () => { const x = rnd() * 360, y = rnd() * 740, r = rnd() < .85 ? .5 + rnd() * .8 : 1.2 + rnd() * .8; return `<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${rnd() < .2 ? "#f3cf6b" : "#fff"}" style="--d:${(1.6 + rnd() * 2.6).toFixed(1)}s;animation-delay:-${(rnd() * 4).toFixed(1)}s"/>`; }).join("");
+  const sparkle = (x, y, s, d) => `<path class="spark" d="M ${x} ${y - s} Q ${x + s * .18} ${y - s * .18} ${x + s} ${y} Q ${x + s * .18} ${y + s * .18} ${x} ${y + s} Q ${x - s * .18} ${y + s * .18} ${x - s} ${y} Q ${x - s * .18} ${y - s * .18} ${x} ${y - s} Z" fill="#fbe7a6" style="--d:${d}s"/>`;
+  const sparks = [[330, 90, 7, 3.2], [300, 210, 6, 2.6], [70, 330, 5, 3.8], [330, 470, 7, 3], [30, 560, 6, 2.8], [250, 650, 5, 3.4], [180, 30, 4, 2.4]].map(a => sparkle(...a)).join("");
+  const shoot = (x, y, d, dl) => `<g class="shoot" style="--d:${d}s;--dl:${dl}s"><line x1="${x}" y1="${y}" x2="${x + 70}" y2="${y - 40}" stroke="url(#tail)" stroke-width="2" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/></g>`;
+  skyCache[key] = `<svg class="sky" viewBox="0 0 360 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="tail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <radialGradient id="moonGlow"><stop offset=".45" stop-color="#f3cf6b" stop-opacity=".35"/><stop offset="1" stop-color="#f3cf6b" stop-opacity="0"/></radialGradient>
+      <mask id="crescent"><rect width="360" height="740" fill="#fff"/><circle cx="${mx + 12}" cy="${my - 8}" r="21" fill="#000"/></mask></defs>
+    ${stars}${sparks}
+    <g class="moon"><circle cx="${mx}" cy="${my}" r="44" fill="url(#moonGlow)"/><g mask="url(#crescent)"><circle cx="${mx}" cy="${my}" r="23" fill="#f8e3a3"/><circle cx="${mx - 10}" cy="${my + 6}" r="3.2" fill="#e6c877"/><circle cx="${mx - 14}" cy="${my - 7}" r="2.1" fill="#e6c877"/><circle cx="${mx - 5}" cy="${my + 16}" r="1.8" fill="#e6c877"/></g></g>
+    ${shoot(330, 150, 9, 1)}${shoot(250, 320, 11, 5.5)}${shoot(340, 520, 13, 9)}
+  </svg>`;
+  return skyCache[key];
+}
+
+// =====================================================================
+//  GAME
+// =====================================================================
 const SPECTRUMS = [
   ["Soft", "Hard"], ["Sweet", "Savory"], ["Bright", "Dim"], ["Smooth", "Chaotic"],
   ["Fresh", "Stale"], ["Basic", "Sophisticated"], ["Tacky", "Classy"], ["Cringe", "Iconic"],
@@ -324,412 +336,482 @@ const SPECTRUMS = [
   ["Tiny", "Massive"], ["A Little", "A Lot"], ["Good Movie", "Bad Movie"],
   ["Best Day of the Week", "Worst Day of the Week"]
 ];
+const PLAYER_COLORS = ["#c9a24b", "#6b8fa3", "#b5504f", "#4f9b6e", "#8a5fc9", "#d47a9c", "#4f7fb5", "#c98a4b"];
+const MAX_PLAYERS = 8;
+const TURN = {
+  classic: { pass: "Pass the phone to", psyBtn: "Reveal my target", guessBtn: "I'm ready to guess", hide: "Hide & pass the phone", lock: "Lock in guess", look: "Only you look!", over: "Game over", again: "Play again", home: "Back to start", next: "Next round", final: "See final scores", wins: "wins!" },
+  radio: { pass: "Next up on the air", psyBtn: "Tune in to my target", guessBtn: "I'm tuned in", hide: "Go off air & pass the phone", lock: "Lock in my station", look: "Headphones on: only you look!", over: "That's a wrap!", again: "Another broadcast", home: "Back to start", next: "Next round", final: "Final ratings", wins: "tops the charts!" },
+  show: { pass: "Come on down…", psyBtn: "Show me the target!", guessBtn: "I'm ready!", hide: "Hide it & pass the phone", lock: "Final answer!", look: "No peeking, audience!", over: "We have a winner!", again: "Play again!", home: "Back to start", next: "Next round!", final: "Final scores!", wins: "wins the grand prize!" },
+  mystic: { pass: "The stars summon", psyBtn: "Gaze into the stars", guessBtn: "I'm ready to divine", hide: "Veil the sky & pass the phone", lock: "Seal my vision", look: "Only the Seer may look", over: "The prophecy is fulfilled", again: "Another reading", home: "Back to start", next: "Next round", final: "Reveal the final fates", wins: "was foretold to win!" }
+};
 
-function escapeHtml(str) { const d = document.createElement("div"); d.textContent = str; return d.innerHTML; }
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
+let theme = "classic", screen = "land", mode = "group", revealing = false, runId = 0;
+let players = [], nextId = 1, state = null, goal = 20, sides = ["", ""], setupErr = "";
+let pending = null, shuffling = false, dragAngle = 90;
 
-// ---------- DIAL MATH ----------
-const DIAL_CX = 150, DIAL_CY = 160, DIAL_R = 122;
+const esc = s => { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; };
+const psychic = () => players.find(p => p.isPsychic);
+const W = () => WORDS[theme];
 
-function angleToPoint(theta, r) {
-  r = r || DIAL_R;
-  const a = (180 - theta) * Math.PI / 180;
-  return { x: DIAL_CX + r * Math.cos(a), y: DIAL_CY - r * Math.sin(a) };
-}
-function pointToAngle(px, py) {
-  const dx = px - DIAL_CX, dy = DIAL_CY - py;
-  if (dy < 0) return dx < 0 ? 0 : 180;
-  const raw = Math.atan2(dy, dx) * 180 / Math.PI;
-  return Math.max(0, Math.min(180, 180 - raw));
-}
-function describeArc(startTheta, endTheta, r) {
-  r = r || DIAL_R;
-  const p1 = angleToPoint(startTheta, r), p2 = angleToPoint(endTheta, r);
-  const largeArc = Math.abs(endTheta - startTheta) > 180 ? 1 : 0;
-  return `M ${p1.x} ${p1.y} A ${r} ${r} 0 ${largeArc} 1 ${p2.x} ${p2.y}`;
-}
-function scoreForGuess(target, guess) {
-  const d = Math.abs(target - guess);
-  if (d <= 3) return 4;
-  if (d <= 12) return 3;
-  if (d <= 25) return 2;
-  return 1;
-}
-function bandLabel(pts) {
-  return pts === 4 ? "Bullseye" : pts === 3 ? "Close" : pts === 2 ? "Nearby" : "Far off";
-}
-
-function setNeedleAngle(theta) {
-  const p = angleToPoint(theta, DIAL_R - 15);
-  document.getElementById("needleLine").setAttribute("x2", p.x);
-  document.getElementById("needleLine").setAttribute("y2", p.y);
-}
-function setNeedleVisible(visible) {
-  document.getElementById("needleLine").style.display = visible ? "" : "none";
-}
-function drawBaseArc() {
-  document.getElementById("baseArc").setAttribute("d", describeArc(0, 180));
-}
-function drawScoreZones(targetTheta) {
-  const g = document.getElementById("scoreZones");
-  g.innerHTML = "";
-  const zones = [
-    { span: 25, color: "#4f7fb5" }, // 2 pts — steel blue
-    { span: 12, color: "#8a5fc9" }, // 3 pts — purple
-    { span: 3,  color: "#f0c14b" }  // 4 pts — bright gold bullseye, deliberately tight
-  ];
-  zones.forEach(z => {
-    const start = Math.max(0, targetTheta - z.span);
-    const end = Math.min(180, targetTheta + z.span);
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", describeArc(start, end));
-    path.setAttribute("stroke", z.color);
-    path.setAttribute("stroke-width", "16");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke-linecap", "round");
-    g.appendChild(path);
-  });
-}
-function drawGuesserNeedles(guessesByPid, playersMap) {
-  const g = document.getElementById("guesserDots");
-  g.innerHTML = "";
-  Object.entries(guessesByPid).forEach(([pid, angle]) => {
-    if (typeof angle !== "number") return;
-    const player = playersMap[pid];
-    const color = player ? player.color : "#fff";
-    const p = angleToPoint(angle, DIAL_R - 15);
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", DIAL_CX);
-    line.setAttribute("y1", DIAL_CY);
-    line.setAttribute("x2", p.x);
-    line.setAttribute("y2", p.y);
-    line.setAttribute("stroke", color);
-    line.setAttribute("stroke-width", "3");
-    line.setAttribute("stroke-dasharray", "6,5");
-    line.setAttribute("stroke-linecap", "round");
-    g.appendChild(line);
-  });
-}
-
-let dragCurrentAngle = 90;
-function enableDialDrag(onChange) {
-  const svg = document.getElementById("dialSvg");
-  let dragging = false;
-
-  function svgPoint(evt) {
-    const rect = svg.getBoundingClientRect();
-    const scaleX = 300 / rect.width, scaleY = 175 / rect.height;
-    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-    return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+// ---------- dial ----------
+function dialSVG(th, target) {
+  let face = "", over = "";
+  if (th === "radio") {
+    face = `<g stroke="#3b2412">${Array.from({ length: 37 }, (_, i) => { const a = i * 5, p1 = pt(a, R + 12), p2 = pt(a, R + (i % 3 ? 17 : 22)); return `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke-width="${i % 3 ? 1 : 1.6}"/>`; }).join("")}</g>
+      ${[0, 45, 90, 135, 180].map((a, i) => { const p = pt(a, R + 32); return `<text x="${p.x.toFixed(1)}" y="${(p.y + 3).toFixed(1)}" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="9" fill="#3b2412">${88 + i * 5}</text>`; }).join("")}`;
   }
-  function handleMove(evt) {
-    if (!dragging) return;
-    evt.preventDefault();
-    const pt = svgPoint(evt);
-    dragCurrentAngle = pointToAngle(pt.x, pt.y);
-    setNeedleAngle(dragCurrentAngle);
-    if (onChange) onChange(dragCurrentAngle);
+  if (th === "show") face = `<g class="bulbs">${Array.from({ length: 25 }, (_, i) => { const p = pt(i * 7.5, R + 17); return `<circle class="bulb" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" style="animation-delay:${(i * .05).toFixed(2)}s"/>`; }).join("")}</g>`;
+  const sw = 16;
+  if (th === "classic") over = `<path id="cover" d="${arc(0, 180)}" stroke="#3a3f48" stroke-width="${sw + 4}" fill="none" stroke-linecap="round"/>`;
+  if (th === "radio") over = `<g id="cover"><path d="${arc(0, 180)}" stroke="#5a3519" stroke-width="${sw + 4}" fill="none" stroke-linecap="round"/><path d="${arc(0, 180)}" stroke="#8a6a44" stroke-width="${sw + 4}" fill="none" stroke-linecap="round" stroke-dasharray="1 3" opacity=".6"/></g>`;
+  if (th === "show") over = `<g id="cover"><clipPath id="cl"><rect x="-20" y="-20" width="170" height="200"/></clipPath><clipPath id="cr"><rect x="150" y="-20" width="170" height="200"/></clipPath>
+      <g id="curL" clip-path="url(#cl)"><path d="${arc(0, 180)}" stroke="#c0262d" stroke-width="${sw + 8}" fill="none" stroke-linecap="round"/><path d="${arc(0, 180)}" stroke="#7d1218" stroke-width="${sw + 8}" fill="none" stroke-dasharray="3 9"/></g>
+      <g id="curR" clip-path="url(#cr)"><path d="${arc(0, 180)}" stroke="#c0262d" stroke-width="${sw + 8}" fill="none" stroke-linecap="round"/><path d="${arc(0, 180)}" stroke="#7d1218" stroke-width="${sw + 8}" fill="none" stroke-dasharray="3 9"/></g></g>`;
+  if (th === "mystic") over = nightCover();
+  const zones = target == null ? "" : [25, 12, 3].map((s, i) => `<path d="${arc(Math.max(0, target - s), Math.min(180, target + s))}" stroke="${ZONES[th][i]}" stroke-width="${sw}" fill="none" stroke-linecap="${i === 2 ? "butt" : "round"}"/>`).join("");
+  return `<svg class="dial" id="dial" viewBox="-12 -16 324 196" role="img" aria-label="The dial">${face}
+    <path d="${arc(0, 180)}" stroke="${BASE[th]}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>
+    <g id="zones" opacity="0">${zones}</g>
+    ${over}
+    <g id="guesses"></g>
+    <line id="mainNeedle" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - R + 15}" stroke="${NEEDLE[th]}" stroke-width="5" stroke-linecap="round" style="display:none"/>
+    <circle cx="${CX}" cy="${CY}" r="${th === "show" ? 11 : 10}" fill="${NEEDLE[th]}" ${th === "radio" ? 'stroke="#3b2412" stroke-width="3"' : ""}/>
+  </svg>`;
+}
+// Fortune teller: a band of night sky; stars join into constellations, then scatter
+function nightCover() {
+  const outer = R + 20, inner = R - 20;
+  const band = `M ${pt(-4, outer).x} ${pt(-4, outer).y} A ${outer} ${outer} 0 0 1 ${pt(184, outer).x} ${pt(184, outer).y} L ${pt(184, inner).x} ${pt(184, inner).y} A ${inner} ${inner} 0 0 0 ${pt(-4, inner).x} ${pt(-4, inner).y} Z`;
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const stars = Array.from({ length: 26 }, (_, i) => { const a = 2 + i * 6.9 + rnd() * 4, r = inner + 5 + rnd() * (outer - inner - 10); const p = pt(a, r); return { x: p.x, y: p.y, s: .8 + rnd() * 1.6 }; });
+  const lines = stars.slice(0, -1).map((st, i) => i % 3 === 2 ? "" : `<line class="cl" x1="${st.x.toFixed(1)}" y1="${st.y.toFixed(1)}" x2="${stars[i + 1].x.toFixed(1)}" y2="${stars[i + 1].y.toFixed(1)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join("");
+  return `<defs><linearGradient id="nightG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d1650"/><stop offset="1" stop-color="#0d0a26"/></linearGradient></defs>
+    <g id="cover"><path class="nb" d="${band}" fill="url(#nightG)" stroke="#f3cf6b" stroke-opacity=".6" stroke-width="1"/>
+    <g stroke="#f3cf6b" stroke-opacity=".7" stroke-width=".8">${lines}</g>
+    ${stars.map((st, i) => `<circle class="st star" cx="${st.x.toFixed(1)}" cy="${st.y.toFixed(1)}" r="${st.s.toFixed(2)}" fill="${i % 4 ? "#fff" : "#f3cf6b"}" style="animation-delay:${(i * .23 % 2.4).toFixed(2)}s"/>`).join("")}</g>`;
+}
+// Drumroll touch for each look
+function drumroll(card) {
+  const cover = document.getElementById("cover");
+  if (theme === "radio") card.classList.add("static");
+  if (theme === "show") { const b = card.querySelector(".bulbs"); if (b) b.parentElement.classList.add("fast"); }
+  if (reduce || !cover || !cover.animate) return;
+  if (theme === "classic") cover.animate([{ opacity: 1 }, { opacity: .6 }, { opacity: 1 }], { duration: 500, iterations: 3 });
+  if (theme === "mystic") {
+    cover.querySelectorAll(".cl").forEach((l, i) => l.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 220, delay: i * 70, fill: "forwards" }));
+    cover.querySelectorAll(".st").forEach((c, i) => { c.style.animation = "none"; c.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 300, delay: i * 50, fill: "forwards" }); });
   }
-  function handleStart(evt) { dragging = true; handleMove(evt); }
-  function handleEnd() { dragging = false; }
-
-  svg.onmousedown = handleStart;
-  svg.onmousemove = handleMove;
-  window.addEventListener("mouseup", handleEnd);
-  svg.ontouchstart = handleStart;
-  svg.ontouchmove = handleMove;
-  svg.ontouchend = handleEnd;
 }
-function disableDialDrag() {
-  const svg = document.getElementById("dialSvg");
-  svg.onmousedown = null;
-  svg.onmousemove = null;
-  svg.ontouchstart = null;
-  svg.ontouchmove = null;
-  svg.ontouchend = null;
+function endDrumroll(card) {
+  card.classList.remove("static");
+  const f = card.querySelector(".fast"); if (f) f.classList.remove("fast");
 }
-drawBaseArc();
-
-// ==================================================================
-// GAME STATE
-// ==================================================================
-let gameMode = "group"; // "group" | "h2h"
-let players = []; // {id, name, color, isPsychic, score}
-let nextId = 1;
-let state = null; // { round, phase, spectrum, targetAngle, guesses: {id: angle}, guessOrder, targetScore, winner }
-
-function chooseGroupMode() {
-  gameMode = "group";
-  showScreen("screen-setup");
-}
-function chooseH2HMode() {
-  gameMode = "h2h";
-  showScreen("screen-h2h-setup");
+// Uncover the scoring zones, in the look's own way
+function uncover(card) {
+  const cover = document.getElementById("cover"), zones = document.getElementById("zones");
+  zones.setAttribute("opacity", 1);
+  if (reduce || !cover || !cover.animate) { if (cover) cover.style.display = "none"; return; }
+  if (theme === "classic") cover.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(10px)" }], { duration: 600, fill: "both" });
+  if (theme === "radio") {
+    cover.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 0 100%)" }], { duration: 1000, easing: "ease-in-out", fill: "both" });
+    card.animate([{ boxShadow: "inset 0 0 30px rgba(255,170,60,.6), 0 6px 0 #3b2412" }, { boxShadow: "inset 0 0 70px rgba(255,170,60,1), 0 6px 0 #3b2412, 0 0 40px rgba(255,170,60,.6)" }, { boxShadow: "inset 0 0 30px rgba(255,170,60,.6), 0 6px 0 #3b2412" }], { duration: 1400 });
+  }
+  if (theme === "show") {
+    document.getElementById("curL").animate([{ transform: "translateX(0)" }, { transform: "translateX(-180px)" }], { duration: 900, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" });
+    document.getElementById("curR").animate([{ transform: "translateX(0)" }, { transform: "translateX(180px)" }], { duration: 900, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" });
+  }
+  if (theme === "mystic") {
+    cover.querySelector(".nb").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: "both" });
+    cover.querySelectorAll(".cl").forEach(l => l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "both" }));
+    cover.querySelectorAll(".st").forEach((c, i) => { const dx = (c.getAttribute("cx") - 150) * .35, dy = -30 - (i % 5) * 8; c.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(2.2)`, opacity: 0 }], { duration: 1200, delay: (i % 7) * 40, easing: "ease-out", fill: "both" }); });
+  }
+  zones.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: theme === "show" ? 300 : 200, fill: "both" });
 }
 
+// ---------- needles ----------
+const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+function needle(p, k = 0) {
+  const th = theme, g = svgEl("g", { class: "gn" });
+  const line = svgEl("line", { x1: CX, y1: CY, x2: CX, y2: CY - (R - 15), stroke: p.color, "stroke-width": th === "radio" ? 3.5 : 4, "stroke-linecap": "round" });
+  const lab = svgEl("text", { "text-anchor": "middle", class: "tag", fill: th === "radio" ? "#3b2412" : "#fff", stroke: th === "radio" ? "#f2dca8" : "rgba(0,0,0,.6)", "stroke-width": 3, "paint-order": "stroke" });
+  lab.textContent = p.name.length > 12 ? p.name.slice(0, 11) + "…" : p.name;
+  g.append(line, lab);
+  const set = a => { const e = pt(a, R - 15), l = pt(a, k % 2 ? R - 62 : R - 42); line.setAttribute("x2", e.x); line.setAttribute("y2", e.y); lab.setAttribute("x", l.x); lab.setAttribute("y", l.y + 3); };
+  set(90);
+  return { g, set, line };
+}
+function setMain(a) { const n = document.getElementById("mainNeedle"); if (!n) return; const e = pt(a, R - 15); n.setAttribute("x2", e.x); n.setAttribute("y2", e.y); }
+const easeOutBack = t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+function swing(set, from, to, ms) {
+  if (reduce) { set(to); return Promise.resolve(); }
+  return new Promise(res => { const t0 = performance.now(); const step = now => { const t = Math.min(1, (now - t0) / ms); set(from + (to - from) * easeOutBack(t)); t < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+}
+function burst(text, a, big) {
+  const card = document.getElementById("dialcard"); if (!card) return;
+  const svg = card.querySelector("svg"), sr = svg.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  const p = pt(a, R + 30), sx = sr.width / 324, sy = sr.height / 196;
+  const b = document.createElement("div"); b.className = "burst"; b.textContent = text;
+  const half = big ? 75 : 25; b.style.left = Math.max(half, Math.min(cr.width - half, sr.left - cr.left + (p.x + 12) * sx)) + "px"; b.style.top = (sr.top - cr.top + (p.y + 16) * sy) + "px";
+  if (big) b.style.fontSize = "30px";
+  card.appendChild(b);
+  if (b.animate && !reduce) b.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 0 }, { transform: "translate(-50%,-90%) scale(1.15)", opacity: 1, offset: .35 }, { transform: "translate(-50%,-130%) scale(1)", opacity: 0 }], { duration: big ? 1800 : 1200, easing: "ease-out", fill: "both" }).onfinish = () => b.remove();
+  else setTimeout(() => b.remove(), 1200);
+}
+
+// ---------- screens ----------
+function landHTML(th) {
+  return `<a class="help" href="wavelength-help.html" target="_blank" rel="noopener" aria-label="How to play">?</a>
+    <div class="brand">${LOGO[th]}<h1>${TITLE[th]}</h1><p>${TAG[th]}</p></div>
+    ${th === "radio" ? `<div class="grille"></div>` : ""}
+    <div class="card"><h2>Pick a look</h2>${pickerHTML(th)}</div>
+    <button class="mode go" data-mode="group">${ICON_GROUP}<span><b>Group mode</b><small>One Psychic gives clues. Everyone else races to the target score.</small></span></button>
+    <button class="mode" data-mode="h2h">${ICON_H2H}<span><b>Head to head</b><small>Two players or teams. Psychic and guesser swap every round.</small></span></button>`;
+}
+const stepper = () => `<div class="stepper"><button data-go="minus" aria-label="Lower the target score">−</button><b>${goal}</b><button data-go="plus" aria-label="Raise the target score">+</button></div><p>points</p>`;
+function setupGroupHTML(th) {
+  const w = W();
+  return `<div class="hdr"><button class="back" data-go="land" aria-label="Back">‹</button><h2>${w.players}<small>${w.psub}</small></h2></div>
+    <div class="card"><div class="addrow"><input class="inp" id="pname" placeholder="Player name" maxlength="16" autocomplete="off"><button class="sbtn go" data-go="add">Add</button></div>
+      ${players.map(p => `<div class="prow"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span><button class="psy-btn ${p.isPsychic ? "on" : ""}" data-psy="${p.id}" aria-pressed="${p.isPsychic}">${PSY_ICON[th]}${PSY_WORD[th]}</button><button class="x" data-rm="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button></div>`).join("") || `<p class="note2">No players yet.</p>`}
+      <p class="note2" style="margin:8px 0 0">${players.length} player${players.length === 1 ? "" : "s"}</p></div>
+    <div class="card"><h2>${w.target}</h2>${stepper()}</div>
+    ${setupErr ? `<p class="err">${setupErr}</p>` : ""}
+    <button class="sbtn go big" data-go="start">${w.start}</button>`;
+}
+function setupH2HHTML(th) {
+  const w = W();
+  return `<div class="hdr"><button class="back" data-go="land" aria-label="Back">‹</button><h2>${w.h2h}<small>${w.hsub}</small></h2></div>
+    <div class="card side"><div class="lbl"><i style="background:${PLAYER_COLORS[0]}"></i>${w.side} 1 · ${PSY_WORD[th]} first</div><input class="inp" id="side1" value="${esc(sides[0])}" placeholder="Name or team name" maxlength="20" autocomplete="off"></div>
+    <div class="vs"><span>VS</span></div>
+    <div class="card side"><div class="lbl"><i style="background:${PLAYER_COLORS[1]}"></i>${w.side} 2</div><input class="inp" id="side2" value="${esc(sides[1])}" placeholder="Name or team name" maxlength="20" autocomplete="off"></div>
+    <div class="card"><h2>${w.target}</h2>${stepper()}</div>
+    <p class="note2">You swap who's the ${PSY_WORD[th]} every round.</p>
+    ${setupErr ? `<p class="err">${setupErr}</p>` : ""}
+    <button class="sbtn go big" data-go="start">${w.start}</button>`;
+}
+function chipsHTML(scoresOverride) {
+  return players.map(p => { const psy = mode === "group" && p.isPsychic; const sc = scoresOverride ? scoresOverride[p.id] : p.score;
+    return `<span class="chip ${psy ? "psy" : ""}" data-chip="${p.id}"><i style="background:${p.color}"></i>${esc(p.name)}${psy ? ` · ${PSY_WORD[theme]}` : ` <b>${sc}</b>`}</span>`; }).join("");
+}
+const topBar = scores => `<div class="top"><button class="back quitb" data-go="quit" aria-label="Quit the game">✕</button><div class="chips">${chipsHTML(scores)}</div></div>`;
+function specCard(th, l, r) {
+  const ends = th === "mystic" ? `<span class="end">${MOON}${esc(l)}</span><span class="end">${SUN}${esc(r)}</span>` : `<span class="end">${esc(l)}</span><span class="end">${esc(r)}</span>`;
+  return `<div class="spec" id="spec">${th === "show" ? `<span class="bulbs2"></span>` : ""}<div class="cap">This round</div><div class="row2">${ends}</div><div class="bar"></div></div>`;
+}
+function spectrumHTML(th) {
+  const w = W(), who = psychic().name;
+  return `${topBar()}
+    <div class="banner"><small>Round ${state.round} · only the ${PSY_WORD[th]} looks</small><b>${esc(who)}, ${w.you}</b></div>
+    <div class="card"><h2>${w.spec}</h2>
+      <button class="sbtn go big rand" data-go="rand">${RAND_ICON[th]}${w.rand}</button>
+      <div class="or">or</div>
+      <div class="ends"><label><small>Left end</small><input class="inp" id="cl" placeholder="e.g. Cold" maxlength="24" autocomplete="off"></label><span class="arr">↔</span><label><small>Right end</small><input class="inp" id="cr" placeholder="e.g. Hot" maxlength="24" autocomplete="off"></label></div>
+      <button class="sbtn big" data-go="own" style="width:100%">${w.own}</button>${setupErr ? `<p class="err" style="margin:8px 0 0">${setupErr}</p>` : ""}</div>
+    <div id="pv">${pending ? specCard(th, pending[0], pending[1]) + `<button class="sbtn go big" data-go="confirm">${w.conf}</button>` : ""}</div>`;
+}
+function turnHTML(name, color, sub, btn) {
+  const t = TURN[theme];
+  return `${topBar()}
+    <div class="turn"><small>${t.pass}</small><div class="who" style="--pc:${color}">${esc(name)}</div><p>${sub}</p>
+    <div class="handoff" aria-hidden="true">${HAND[theme]}</div>
+    <button class="sbtn go big" data-go="${btn[0]}">${btn[1]}</button></div>`;
+}
+const HAND = {
+  classic: `<svg viewBox="0 0 120 60"><rect x="38" y="6" width="44" height="48" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 30 h20 M22 24 l6 6 -6 6 M92 30 h20 M98 24 l-6 6 6 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  radio: `<svg viewBox="0 0 120 60"><path d="M30 40 a30 30 0 0 1 60 0" fill="none" stroke="currentColor" stroke-width="4"/><rect x="20" y="36" width="14" height="20" rx="5" fill="currentColor"/><rect x="86" y="36" width="14" height="20" rx="5" fill="currentColor"/></svg>`,
+  show: `<svg viewBox="0 0 120 60"><path d="M60 4 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="currentColor"/><circle cx="18" cy="30" r="4" fill="currentColor"/><circle cx="102" cy="30" r="4" fill="currentColor"/></svg>`,
+  mystic: `<svg viewBox="0 0 120 60"><circle cx="60" cy="28" r="20" fill="none" stroke="currentColor" stroke-width="3"/><path d="M42 56 h36 l-5 -8 h-26z" fill="currentColor"/><circle cx="53" cy="22" r="4" fill="currentColor" opacity=".6"/></svg>`
+};
+function dialCardHTML(target) {
+  return `<div class="dialcard" id="dialcard">${dialSVG(theme, target)}<div class="labels"><span>${esc(state.spectrum.left)}</span><span>${esc(state.spectrum.right)}</span></div></div>`;
+}
+function psychicViewHTML() {
+  const t = TURN[theme];
+  return `${topBar()}
+    <div class="caption"><div class="big">${t.look}</div><div class="sm">Memorise the target, then think of a clue for the group</div></div>
+    ${dialCardHTML(state.targetAngle)}
+    <div class="ctl"><button class="go" data-go="hide">${t.hide}</button></div>`;
+}
+function guessHTML() {
+  const p = players.find(x => x.id === state.guessOrder[0]), t = TURN[theme];
+  return `${topBar()}
+    <div class="caption"><div class="big" style="color:${p.color}">${esc(p.name)}'s guess</div><div class="sm">Drag the needle to where you think the target is</div></div>
+    ${dialCardHTML(null)}
+    <div class="ctl"><button class="go" data-go="lock">${t.lock}</button></div>`;
+}
+function resultHTML() {
+  const t = TURN[theme], before = {};
+  players.forEach(p => before[p.id] = p.score - (state.guesses[p.id] != null ? score(state.targetAngle, state.guesses[p.id]) : 0));
+  return `${topBar(before)}
+    ${theme === "show" ? `<div style="position:relative;height:12px"><div class="lights">${"<i></i>".repeat(14)}</div></div>` : ""}
+    <div class="caption"><div class="big" id="capBig">Round ${state.round}</div><div class="sm" id="capSm">${esc(psychic().name)}'s clue is in…</div></div>
+    ${dialCardHTML(state.targetAngle)}
+    <div class="res" id="res"></div>
+    <div class="ctl" id="resCtl"><button data-go="skip">Skip</button><button class="go" data-go="next" id="nextBtn" disabled>${state.winner ? t.final : t.next}</button></div>`;
+}
+function endedHTML() {
+  const t = TURN[theme];
+  const ranked = (mode === "h2h" ? players.slice() : players.filter(p => !p.isPsychic)).sort((a, b) => b.score - a.score);
+  const top = ranked.length ? ranked[0].score : 0, winners = ranked.filter(p => p.score === top);
+  return `<div class="ended"><div class="trophy">${TROPHY[theme]}</div><small>${t.over}</small>
+    <div class="who" id="winName">${winners.map(w => esc(w.name)).join(" & ")}</div><p>${winners.length > 1 ? "share the win!" : t.wins}</p></div>
+    <div class="card">${ranked.map((p, i) => `<div class="prow"><span class="rank">${i + 1}</span><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span><b class="fs">${p.score}</b></div>`).join("")}</div>
+    <button class="sbtn go big" data-go="again">${t.again}</button>
+    <button class="sbtn big" data-go="land" style="width:100%;margin-top:10px">${t.home}</button>`;
+}
+const TROPHY = {
+  classic: `<svg viewBox="0 0 64 64"><path d="M18 8h28v12a14 14 0 0 1-28 0z" fill="#c9a24b"/><path d="M18 12H8v4a10 10 0 0 0 10 10M46 12h10v4a10 10 0 0 1-10 10" fill="none" stroke="#c9a24b" stroke-width="4"/><rect x="28" y="34" width="8" height="12" fill="#c9a24b"/><rect x="18" y="46" width="28" height="8" rx="2" fill="#c9a24b"/></svg>`,
+  radio: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#1b0f07" stroke="#ffb547" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="#ffb547"/><circle cx="32" cy="32" r="18" fill="none" stroke="#6a4423" stroke-width="2"/><circle cx="32" cy="32" r="2" fill="#1b0f07"/></svg>`,
+  show: `<svg viewBox="0 0 64 64"><path d="M32 4l7.5 16.5 18 2-13.4 12.2 3.8 17.8L32 43.5 16.1 52.5l3.8-17.8L6.5 22.5l18-2z" fill="#ffe14d" stroke="#ff4fa3" stroke-width="2"/></svg>`,
+  mystic: `<svg viewBox="0 0 64 64"><defs><radialGradient id="orbE" cx="40%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#c9a6ff"/><stop offset="1" stop-color="#4b2a99"/></radialGradient></defs><circle cx="32" cy="28" r="20" fill="url(#orbE)"/><path d="M18 58h28l-5-8H23z" fill="#f3cf6b"/></svg>`
+};
+
+function screenHTML(th) {
+  if (screen === "land") return landHTML(th);
+  if (screen === "setup") return mode === "group" ? setupGroupHTML(th) : setupH2HHTML(th);
+  if (screen === "ended") return endedHTML();
+  const ph = state.phase;
+  if (ph === "spectrum-select") return spectrumHTML(th);
+  if (ph === "psychic-reveal") return state.view === "active" ? psychicViewHTML() : turnHTML(psychic().name, psychic().color, `Only ${esc(psychic().name)} should see the next screen.`, ["psyView", TURN[th].psyBtn]);
+  if (ph === "guessing") { const p = players.find(x => x.id === state.guessOrder[0]); return state.view === "active" ? guessHTML() : turnHTML(p.name, p.color, `Your turn to guess. Keep it to yourself!`, ["guessView", TURN[th].guessBtn]); }
+  if (ph === "round-result") return resultHTML();
+  return "";
+}
+const appEl = () => document.getElementById("app");
+const inner = th => (th === "mystic" ? skySVG() : "") + `<div class="scr"><div class="wrap">${screenHTML(th)}</div></div>`;
+function render() {
+  const a = appEl(), focusId = document.activeElement && document.activeElement.id, vals = {};
+  a.querySelectorAll("input").forEach(i => vals[i.id] = i.value);
+  a.className = "app t-" + theme; a.innerHTML = inner(theme);
+  Object.entries(vals).forEach(([id, v]) => { const i = document.getElementById(id); if (i && id !== "pname") i.value = v; });
+  if (focusId === "pname") { const i = document.getElementById("pname"); if (i) i.focus(); }
+  document.documentElement.style.background = getComputedStyle(a).backgroundColor;
+}
+function go(sc) { runId++; screen = sc; setupErr = ""; render(); appEl().querySelector(".scr").scrollTop = 0; }
+function show() { runId++; setupErr = ""; render(); appEl().querySelector(".scr").scrollTop = 0; mount(); }
+
+// Same reveal as Codenames: the new look spreads out in a circle from the tapped button
+function applyTheme(k, btn) {
+  if (k === theme || revealing) return;
+  const a = appEl();
+  if (reduce || !btn || !a.animate) { theme = k; return render(); }
+  revealing = true;
+  const br = btn.getBoundingClientRect(), x = br.left + br.width / 2, y = br.top + br.height / 2;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const clone = document.createElement("div");
+  clone.className = "app clone t-" + k; clone.setAttribute("aria-hidden", "true"); clone.innerHTML = inner(k);
+  document.body.appendChild(clone);
+  clone.querySelector(".scr").scrollTop = a.querySelector(".scr").scrollTop;
+  a.querySelectorAll(".tb").forEach(b => b.classList.toggle("on", b.dataset.theme === k));
+  clone.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], { duration: 1800, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" })
+    .onfinish = () => { const st = clone.querySelector(".scr").scrollTop; theme = k; render(); appEl().querySelector(".scr").scrollTop = st; clone.remove(); revealing = false; };
+}
+
+// ---------- setup ----------
 function addPlayer() {
-  const input = document.getElementById("nameInput");
-  const name = input.value.trim();
+  const i = document.getElementById("pname"), name = i.value.trim();
   if (!name) return;
-  const color = PLAYER_COLORS[players.length % PLAYER_COLORS.length];
-  players.push({ id: nextId++, name, color, isPsychic: false, score: 0 });
-  input.value = "";
-  renderPlayerList();
+  if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) { setupErr = "That name's already in."; return render(); }
+  if (players.length >= MAX_PLAYERS) { setupErr = `Up to ${MAX_PLAYERS} players.`; return render(); }
+  players.push({ id: nextId++, name, color: PLAYER_COLORS[players.length % PLAYER_COLORS.length], isPsychic: false, score: 0 });
+  i.value = ""; setupErr = ""; render();
 }
-function removePlayer(id) {
-  players = players.filter(p => p.id !== id);
-  renderPlayerList();
-}
-function setPsychic(id) {
-  players.forEach(p => { p.isPsychic = (p.id === id) ? !p.isPsychic : false; });
-  renderPlayerList();
-}
-function renderPlayerList() {
-  document.getElementById("playerList").innerHTML = players.map(p => `
-    <div class="player-row">
-      <span class="name-block"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)}${p.isPsychic ? " (Psychic)" : ""}</span>
-      <span>
-        <button class="secondary psychic-pick" onclick="setPsychic(${p.id})">${p.isPsychic ? "Unset" : "Psychic"}</button>
-        <button class="secondary psychic-pick" onclick="removePlayer(${p.id})">✕</button>
-      </span>
-    </div>
-  `).join("") || `<p class="small">No players yet.</p>`;
-  document.getElementById("playerCount").textContent = `${players.length} player${players.length === 1 ? "" : "s"} added`;
-}
-
+function recolour() { players.forEach((p, i) => p.color = PLAYER_COLORS[i % PLAYER_COLORS.length]); }
 function startGame() {
-  const total = players.length;
-  const psychic = players.find(p => p.isPsychic);
-  const targetScore = parseInt(document.getElementById("targetScoreInput").value, 10);
-  const errorEl = document.getElementById("setupError");
-  if (total < 2) return errorEl.textContent = "Add at least 2 players.";
-  if (!psychic) return errorEl.textContent = "Assign a Psychic.";
-  if (!targetScore || targetScore < 1) return errorEl.textContent = "Enter a valid target score.";
-  errorEl.textContent = "";
-
+  if (mode === "group") {
+    if (players.length < 2) { setupErr = "Add at least 2 players."; return render(); }
+    if (!psychic()) { setupErr = `Tap “${PSY_WORD[theme]}” on whoever goes first.`; return render(); }
+  } else {
+    sides = [document.getElementById("side1").value.trim(), document.getElementById("side2").value.trim()];
+    if (!sides[0] || !sides[1]) { setupErr = "Enter both names."; return render(); }
+    if (sides[0].toLowerCase() === sides[1].toLowerCase()) { setupErr = "Give the two sides different names."; return render(); }
+    players = [{ id: 1, name: sides[0], color: PLAYER_COLORS[0], isPsychic: true, score: 0 }, { id: 2, name: sides[1], color: PLAYER_COLORS[1], isPsychic: false, score: 0 }];
+    nextId = 3;
+  }
   players.forEach(p => p.score = 0);
-  state = { round: 1, phase: "spectrum-select", spectrum: null, targetAngle: null, guesses: {}, guessOrder: [], targetScore, winner: null };
-  render();
+  state = { round: 1, phase: "spectrum-select", view: null, spectrum: null, targetAngle: null, guesses: {}, guessOrder: [], targetScore: goal, winner: null };
+  pending = null; screen = "game"; show();
 }
 
-function startH2HGame() {
-  const name1 = document.getElementById("h2hName1Input").value.trim();
-  const name2 = document.getElementById("h2hName2Input").value.trim();
-  const targetScore = parseInt(document.getElementById("h2hTargetScoreInput").value, 10);
-  const errorEl = document.getElementById("h2hSetupError");
-  if (!name1 || !name2) return errorEl.textContent = "Enter both side names.";
-  if (!targetScore || targetScore < 1) return errorEl.textContent = "Enter a valid target score.";
-  errorEl.textContent = "";
-
-  players = [
-    { id: 1, name: name1, color: PLAYER_COLORS[0], isPsychic: true, score: 0 },
-    { id: 2, name: name2, color: PLAYER_COLORS[1], isPsychic: false, score: 0 }
-  ];
-  nextId = 3;
-  state = { round: 1, phase: "spectrum-select", spectrum: null, targetAngle: null, guesses: {}, guessOrder: [], targetScore, winner: null };
-  render();
+// ---------- spectrum ----------
+async function shuffleSpectrum() {
+  if (shuffling) return; shuffling = true;
+  const th = theme, pv = () => document.querySelector(".app:not(.clone) #pv");
+  let last = pending; const steps = reduce ? 1 : 12;
+  for (let i = 0; i < steps; i++) {
+    let pick; do { pick = SPECTRUMS[Math.floor(Math.random() * SPECTRUMS.length)]; } while (last && pick[0] === last[0]);
+    last = pick;
+    if (!pv()) { shuffling = false; return; }
+    if (th === "mystic" && i < steps - 1) continue;
+    pv().innerHTML = specCard(th, pick[0], pick[1]);
+    await wait(40 + i * i * 4);
+  }
+  pending = last; shuffling = false;
+  if (!pv()) return;
+  pv().innerHTML = specCard(th, pending[0], pending[1]) + `<button class="sbtn go big" data-go="confirm">${W().conf}</button>`;
+  const sp = document.getElementById("spec");
+  if (sp && sp.animate && !reduce) {
+    if (th === "mystic") sp.animate([{ transform: "perspective(600px) rotateY(180deg)", opacity: .3 }, { transform: "perspective(600px) rotateY(0)", opacity: 1 }], { duration: 700, easing: "ease-out" });
+    else if (th === "radio") sp.animate([{ filter: "brightness(1.6) contrast(.7)" }, { filter: "none" }], { duration: 500 });
+    else sp.animate([{ transform: "scale(.9)" }, { transform: "scale(1.04)" }, { transform: "none" }], { duration: 400, easing: "ease-out" });
+  }
+  sp.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
 }
 
-function submitSpectrum(left, right) {
-  state.spectrum = { left, right };
-  state.phase = "psychic-reveal";
-  render();
+// ---------- the round ----------
+function mount() {
+  if (screen === "ended") { const w = document.getElementById("winName"); if (w && w.animate && !reduce) w.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .7 }, { transform: "none" }], { duration: 600, easing: "ease-out" }); return; }
+  if (screen !== "game") return;
+  if (state.phase === "psychic-reveal" && state.view === "active") psychicReveal();
+  if (state.phase === "guessing" && state.view === "active") startDrag();
+  if (state.phase === "round-result") runReveal();
 }
-function revealTarget() {
-  state.targetAngle = Math.random() * 180;
-  render("psychic-viewing");
+async function psychicReveal() {
+  const id = runId, card = document.getElementById("dialcard"), n = document.getElementById("mainNeedle");
+  await wait(400); if (id !== runId) return;
+  uncover(card);
+  await wait(700); if (id !== runId) return;
+  n.style.display = ""; await swing(setMain, 90, state.targetAngle, 900);
 }
-function beginGuessing() {
-  state.phase = "guessing";
-  state.guesses = {};
-  state.guessOrder = players.filter(p => !p.isPsychic).map(p => p.id);
-  render();
+function startDrag() {
+  const svg = document.getElementById("dial"), n = document.getElementById("mainNeedle"), p = players.find(x => x.id === state.guessOrder[0]);
+  n.style.display = ""; n.setAttribute("stroke", p.color); dragAngle = 90; setMain(90);
+  svg.classList.add("drag");
+  const angleAt = e => { const m = svg.getScreenCTM().inverse(), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); const dx = q.x - CX, dy = CY - q.y; if (dy < 0) return dx < 0 ? 0 : 180; return Math.max(0, Math.min(180, 180 - Math.atan2(dy, dx) * 180 / Math.PI)); };
+  let dragging = false;
+  svg.addEventListener("pointerdown", e => { dragging = true; svg.setPointerCapture(e.pointerId); dragAngle = angleAt(e); setMain(dragAngle); });
+  svg.addEventListener("pointermove", e => { if (!dragging) return; dragAngle = angleAt(e); setMain(dragAngle); });
+  const end = () => { dragging = false; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
 }
-function beginTurn() {
-  render("guessing-active");
-}
-function submitGuess(angle) {
-  const currentId = state.guessOrder[0];
-  state.guesses[currentId] = angle;
-  state.guessOrder.shift();
-  if (state.guessOrder.length === 0) {
-    applyScores();
+function lockGuess() {
+  const pid = state.guessOrder.shift();
+  state.guesses[pid] = dragAngle;
+  state.view = null;
+  if (!state.guessOrder.length) {
+    Object.entries(state.guesses).forEach(([id, a]) => { const p = players.find(x => x.id == id); if (p) p.score += score(state.targetAngle, a); });
+    const contenders = mode === "h2h" ? players : players.filter(p => !p.isPsychic);
+    const best = Math.max(...contenders.map(p => p.score));
+    state.winner = best >= state.targetScore ? contenders.find(p => p.score === best) : null;
     state.phase = "round-result";
   }
-  render();
-}
-function applyScores() {
-  Object.entries(state.guesses).forEach(([pid, angle]) => {
-    const player = players.find(p => p.id == pid);
-    if (player) {
-      player.score += scoreForGuess(state.targetAngle, angle);
-      if (player.score >= state.targetScore) state.winner = player;
-    }
-  });
+  show();
 }
 function nextRound() {
-  if (state.winner) { renderEnded(); return; }
+  if (state.winner) { screen = "ended"; return show(); }
   state.round += 1;
-  if (gameMode === "h2h") {
-    players.forEach(p => { p.isPsychic = !p.isPsychic; });
-  }
-  state.phase = "spectrum-select";
-  state.spectrum = null;
-  state.targetAngle = null;
-  state.guesses = {};
-  render();
+  if (mode === "h2h") players.forEach(p => p.isPsychic = !p.isPsychic);
+  Object.assign(state, { phase: "spectrum-select", view: null, spectrum: null, targetAngle: null, guesses: {}, guessOrder: [] });
+  pending = null; show();
 }
 
-// ==================================================================
-// RENDERING
-// viewerMode: undefined (neutral holder) | "psychic-viewing" | "guessing-active"
-// ==================================================================
-function render(viewerMode) {
-  showScreen("screen-game");
+// The reveal: guesses swing in furthest first, a drumroll, the target is uncovered, then points pop
+async function runReveal() {
+  const id = runId, th = theme, alive = () => id === runId && screen === "game" && state.phase === "round-result";
+  const T = state.targetAngle;
+  const ps = Object.entries(state.guesses).map(([pid, g]) => ({ p: players.find(x => x.id == pid), g })).filter(x => x.p).sort((a, b) => Math.abs(b.g - T) - Math.abs(a.g - T));
+  const cap = (b, s = "") => { const B = document.getElementById("capBig"), S = document.getElementById("capSm"); if (!B) return; B.textContent = b; S.textContent = s; if (B.animate && !reduce) B.animate([{ transform: "scale(.7)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.3,1.5,.5,1)" }); };
+  const G = document.getElementById("guesses"), card = document.getElementById("dialcard");
+  const finish = () => { const b = document.getElementById("nextBtn"), s = document.querySelector('[data-go="skip"]'); if (b) b.disabled = false; if (s) s.style.display = "none"; };
+  await wait(700); if (!alive()) return;
+  cap(CAP[th].start, `${ps.length} guess${ps.length > 1 ? "es" : ""} locked in`);
+  await wait(900);
+  const ns = [];
+  for (const x of ps) {
+    if (!alive()) return;
+    cap(mode === "h2h" ? `${x.p.name}'s guess` : `${x.p.name}'s guess`, x === ps[ps.length - 1] && ps.length > 1 ? "Saved the closest for last…" : "");
+    const n = needle(x.p, ns.length); G.appendChild(n.g); ns.push({ ...x, n });
+    if (th === "radio") card.classList.add("static");
+    await swing(n.set, 90, x.g, 900);
+    card.classList.remove("static");
+    await wait(550);
+  }
+  if (!alive()) return;
+  cap(CAP[th].drum, CAP[th].sub);
+  drumroll(card);
+  await wait(1600); if (!alive()) return;
+  endDrumroll(card);
+  uncover(card);
+  cap("Target!", `${state.spectrum.left} ↔ ${state.spectrum.right}`);
+  await wait(1300);
+  const res = document.getElementById("res");
+  for (const x of ns) {
+    if (!alive()) return;
+    const s = score(T, x.g), w0 = +x.n.line.getAttribute("stroke-width");
+    if (x.n.line.animate && !reduce) x.n.line.animate([{ strokeWidth: w0 }, { strokeWidth: w0 * 2.4 }, { strokeWidth: w0 }], { duration: 600, easing: "ease-out" });
+    burst(s === 4 ? "BULLSEYE!" : `+${s}`, x.g, s === 4);
+    if (s === 4 && card.animate && !reduce) card.animate([{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 400 });
+    res.prepend(resultRow(x.p, s));
+    const row = res.firstElementChild; if (row.animate && !reduce) row.animate([{ transform: "translateY(-12px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 350, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    const chip = document.querySelector(`.app:not(.clone) [data-chip="${x.p.id}"] b`); if (chip) { chip.textContent = x.p.score; if (chip.animate && !reduce) chip.animate([{ transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 400 }); }
+    await wait(s === 4 ? 1500 : 900);
+  }
+  if (!alive()) return;
+  cap(...closingLine(ns));
+  finish();
+}
+function resultRow(p, s) {
+  const row = document.createElement("div"); row.className = "rrow"; row.style.borderLeftColor = p.color;
+  row.innerHTML = `<span class="n">${esc(p.name)}<small>${band(s)} · total ${p.score}</small></span><span class="p">+${s}</span>`;
+  return row;
+}
+function closingLine(ns) {
+  if (state.winner) return [`${state.winner.name} reaches ${state.targetScore}!`, "That's the game"];
+  if (mode === "h2h") { const x = ns[0]; return [band(score(state.targetAngle, x.g)), `Swap: ${x.p.name} is the ${PSY_WORD[theme]} next`]; }
+  const best = Math.min(...ns.map(x => Math.abs(x.g - state.targetAngle))), top = ns.filter(x => Math.abs(x.g - state.targetAngle) === best);
+  return [top.length > 1 ? `${top.map(x => x.p.name).join(" & ")} tied!` : `${top[0].p.name} was closest!`, `Pass the phone back to ${psychic().name}`];
+}
+// Skip straight to the finished result
+function skipReveal() {
+  runId++;
+  const T = state.targetAngle, card = document.getElementById("dialcard"), G = document.getElementById("guesses"), res = document.getElementById("res");
+  endDrumroll(card); G.innerHTML = ""; res.innerHTML = "";
+  const cover = document.getElementById("cover"); if (cover) cover.style.display = "none";
+  document.getElementById("zones").setAttribute("opacity", 1);
+  const ps = Object.entries(state.guesses).map(([pid, g]) => ({ p: players.find(x => x.id == pid), g })).filter(x => x.p).sort((a, b) => Math.abs(b.g - T) - Math.abs(a.g - T));
+  const ns = ps.map((x, i) => { const n = needle(x.p, i); n.set(x.g); G.appendChild(n.g); res.prepend(resultRow(x.p, score(T, x.g))); return { ...x, n }; });
+  players.forEach(p => { const c = document.querySelector(`[data-chip="${p.id}"] b`); if (c) c.textContent = p.score; });
+  const [b, s] = closingLine(ns); document.getElementById("capBig").textContent = b; document.getElementById("capSm").textContent = s;
+  document.getElementById("nextBtn").disabled = false; document.querySelector('[data-go="skip"]').style.display = "none";
+}
 
-  document.getElementById("scoreboard").innerHTML = players.map(p => `
-    <div class="score-chip ${(gameMode === "group" && p.isPsychic) ? "psychic" : ""}">
-      <span class="dot" style="background:${p.color}"></span>
-      <span>${escapeHtml(p.name)}</span>
-      ${(gameMode === "group" && p.isPsychic) ? "" : `<span class="val">${p.score}</span>`}
-    </div>
-  `).join("");
-
-  document.getElementById("phaseBanner").textContent = ({
-    "spectrum-select": "Choosing this round's spectrum...",
-    "psychic-reveal": "The Psychic is finding their target...",
-    "guessing": "Guessing in progress...",
-    "round-result": "Round result!"
-  })[state.phase] || "";
-
-  hideAllGamePanels();
-
-  if (state.phase === "spectrum-select") {
-    document.getElementById("panel-spectrum-select").style.display = "block";
+// ---------- taps ----------
+document.addEventListener("click", e => {
+  if (e.target.closest(".clone")) return;
+  const tb = e.target.closest("[data-theme]"); if (tb) return applyTheme(tb.dataset.theme, tb);
+  const m = e.target.closest("[data-mode]");
+  if (m) { if (m.dataset.mode !== mode) { players = []; sides = ["", ""]; } mode = m.dataset.mode; return go("setup"); }
+  const ps = e.target.closest("[data-psy]"); if (ps) { const id = +ps.dataset.psy; players.forEach(p => p.isPsychic = p.id === id ? !p.isPsychic : false); setupErr = ""; return render(); }
+  const rm = e.target.closest("[data-rm]"); if (rm) { players = players.filter(p => p.id !== +rm.dataset.rm); recolour(); return render(); }
+  const g = e.target.closest("[data-go]"); if (!g || g.disabled) return;
+  const k = g.dataset.go;
+  if (k === "land") { state = null; return go("land"); }
+  if (k === "add") return addPlayer();
+  if (k === "minus") { goal = Math.max(5, goal - 5); return render(); }
+  if (k === "plus") { goal = Math.min(100, goal + 5); return render(); }
+  if (k === "start") return startGame();
+  if (k === "rand") { setupErr = ""; return shuffleSpectrum(); }
+  if (k === "own") { const l = document.getElementById("cl").value.trim(), r = document.getElementById("cr").value.trim(); if (!l || !r) { setupErr = "Fill in both ends."; return render(); } setupErr = ""; pending = [l, r]; render(); document.getElementById("spec").scrollIntoView({ block: "nearest" }); return; }
+  if (k === "confirm") { state.spectrum = { left: pending[0], right: pending[1] }; state.phase = "psychic-reveal"; state.view = null; pending = null; return show(); }
+  if (k === "psyView") { state.targetAngle = Math.random() * 180; state.view = "active"; return show(); }
+  if (k === "hide") { state.phase = "guessing"; state.view = null; state.guesses = {}; state.guessOrder = players.filter(p => !p.isPsychic).map(p => p.id); return show(); }
+  if (k === "guessView") { state.view = "active"; return show(); }
+  if (k === "lock") return lockGuess();
+  if (k === "skip") return skipReveal();
+  if (k === "next") return nextRound();
+  if (k === "again") { players.forEach(p => p.score = 0); if (mode === "h2h") { players[0].isPsychic = true; players[1].isPsychic = false; } sides = mode === "h2h" ? [players[0].name, players[1].name] : sides; state = null; return go("setup"); }
+  if (k === "quit") {
+    if (g.classList.contains("arm")) { state = null; return go("land"); }
+    g.classList.add("arm"); g.textContent = "Quit?"; g.setAttribute("aria-label", "Tap again to quit the game");
+    setTimeout(() => { if (g.isConnected) { g.classList.remove("arm"); g.textContent = "✕"; g.setAttribute("aria-label", "Quit the game"); } }, 3000);
     return;
   }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "pname") { e.preventDefault(); addPlayer(); } });
+// Leaving mid-game by accident loses the scores, so ask the browser to check first
+addEventListener("beforeunload", e => { if (screen === "game") { e.preventDefault(); e.returnValue = ""; } });
+render();
 
-  if (state.phase === "psychic-reveal") {
-    document.getElementById("dialLeftLabel").textContent = state.spectrum.left;
-    document.getElementById("dialRightLabel").textContent = state.spectrum.right;
-    if (viewerMode === "psychic-viewing") {
-      document.getElementById("panel-dial").style.display = "block";
-      disableDialDrag();
-      setNeedleVisible(true);
-      setNeedleAngle(state.targetAngle);
-      drawScoreZones(state.targetAngle);
-      document.getElementById("guesserDots").innerHTML = ""; // clear last round's guess line(s) — irrelevant now
-      document.getElementById("dialActionBox").innerHTML = `<button class="green" onclick="beginGuessing()">Hide &amp; Continue</button>`;
-    } else {
-      const psychicName = (players.find(p => p.isPsychic) || {}).name || "the Psychic";
-      showTurnBanner(psychicName, "Reveal My Target", revealTarget);
-    }
-    return;
-  }
-
-  if (state.phase === "guessing") {
-    document.getElementById("dialLeftLabel").textContent = state.spectrum.left;
-    document.getElementById("dialRightLabel").textContent = state.spectrum.right;
-    if (viewerMode === "guessing-active") {
-      document.getElementById("panel-dial").style.display = "block";
-      document.getElementById("scoreZones").innerHTML = "";
-      document.getElementById("guesserDots").innerHTML = "";
-      setNeedleVisible(true);
-      setNeedleAngle(90);
-      enableDialDrag(a => { dragCurrentAngle = a; });
-      document.getElementById("dialActionBox").innerHTML = `<button class="green" onclick="submitGuess(dragCurrentAngle)">Lock In Guess</button>`;
-    } else if (state.guessOrder.length > 0) {
-      const nextPlayer = players.find(p => p.id === state.guessOrder[0]);
-      showTurnBanner(nextPlayer.name, "Tap When Ready to Guess", beginTurn);
-    }
-    return;
-  }
-
-  if (state.phase === "round-result") {
-    renderRoundResult();
-    return;
-  }
-}
-
-function hideAllGamePanels() {
-  ["panel-spectrum-select", "panel-dial", "panel-turn-banner", "panel-result"].forEach(id => {
-    document.getElementById(id).style.display = "none";
-  });
-  disableDialDrag();
-}
-
-function showTurnBanner(name, btnLabel, onTap) {
-  document.getElementById("panel-turn-banner").style.display = "block";
-  document.getElementById("turnBannerName").textContent = name;
-  const btn = document.getElementById("turnBannerBtn");
-  btn.textContent = btnLabel;
-  btn.onclick = onTap;
-}
-
-function renderRoundResult() {
-  document.getElementById("panel-result").style.display = "block";
-  document.getElementById("panel-dial").style.display = "block";
-  disableDialDrag();
-  document.getElementById("dialActionBox").innerHTML = ""; // clear the stale Lock In Guess button from the guessing phase
-  document.getElementById("dialLeftLabel").textContent = state.spectrum.left;
-  document.getElementById("dialRightLabel").textContent = state.spectrum.right;
-
-  const playersMap = {};
-  players.forEach(p => playersMap[p.id] = p);
-
-  setNeedleVisible(false); // the zones already show exactly where the target is — a needle pointing at the same spot is redundant here
-  drawScoreZones(state.targetAngle);
-  drawGuesserNeedles(state.guesses, playersMap);
-
-  const cards = Object.entries(state.guesses).map(([pid, angle]) => {
-    const player = playersMap[pid];
-    if (!player) return "";
-    const pts = scoreForGuess(state.targetAngle, angle);
-    return `<div class="result-card" style="border-left-color:${player.color}">
-      <span class="rname">${escapeHtml(player.name)}<br><span class="rband">${bandLabel(pts)} · total ${player.score}</span></span>
-      <span class="rpts">+${pts}</span>
-    </div>`;
-  }).join("");
-  document.getElementById("resultCards").innerHTML = cards;
-}
-
-function renderEnded() {
-  showScreen("screen-ended");
-  const sorted = (gameMode === "h2h" ? players.slice() : players.filter(p => !p.isPsychic)).sort((a, b) => b.score - a.score);
-  document.getElementById("endedWinnerText").textContent = sorted.length ? `${sorted[0].name} wins!` : "";
-  document.getElementById("endedScoresList").innerHTML = sorted.map(p => `
-    <div class="player-row"><span class="name-block"><span class="dot" style="background:${p.color}"></span>${escapeHtml(p.name)}</span><strong>${p.score}</strong></div>
-  `).join("");
-}
-
-// ---------- Spectrum picking ----------
-let pendingSpectrum = null;
-function pickRandomSpectrum() {
-  const pair = SPECTRUMS[Math.floor(Math.random() * SPECTRUMS.length)];
-  showSpectrumPreview(pair[0], pair[1]);
-}
-function pickCustomSpectrum() {
-  const left = document.getElementById("customLeftInput").value.trim();
-  const right = document.getElementById("customRightInput").value.trim();
-  if (!left || !right) return alert("Fill in both sides of the spectrum.");
-  showSpectrumPreview(left, right);
-}
-function showSpectrumPreview(left, right) {
-  pendingSpectrum = { left, right };
-  document.getElementById("previewLeft").textContent = left;
-  document.getElementById("previewRight").textContent = right;
-  document.getElementById("spectrumPreview").style.display = "block";
-}
-function confirmSpectrum() {
-  if (!pendingSpectrum) return;
-  submitSpectrum(pendingSpectrum.left, pendingSpectrum.right);
-  document.getElementById("spectrumPreview").style.display = "none";
-  pendingSpectrum = null;
-}
 </script>
 </body>
 </html>
